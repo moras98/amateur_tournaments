@@ -26,7 +26,8 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 | Supabase anon key in `.release.env` | ✅ filled — real-backend release AAB built (62.1 MB) |
 | Migrations `0005` … `0015` applied | ✅ `delete_account` RPC live in prod (verified: 42501 anon) · `0014` verificada: anon lee 0 filas de `profiles` · `0015` verificada: anon no puede leer ni insertar en `analytics_events` |
 | Observabilidad | ✅ crash reporting opt-in con Sentry (`SENTRY_DSN`) + eventos de producto en `analytics_events` |
-| Auth email links (confirm + reset) | ⬜ dashboard allow-list + templates |
+| Auth email links (confirm + reset) | ⬜ dashboard allow-list + templates + SMTP propio |
+| Social login (Google/Apple) | ⬜ providers sin configurar en Supabase |
 | Play Console account | ⬜ |
 | Closed test (14 days) | ⬜ |
 
@@ -70,6 +71,28 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       sign-up and on password reset; without the allow-list entry GoTrue
       falls back to the Site URL and the link opens a web page instead of
       the app.
+- [ ] **Custom SMTP** (Authentication → Emails → SMTP): the default
+      Supabase mailer only delivers to addresses in the project's team and
+      caps at 2 emails/hour, so confirmation/reset only work for your own
+      address. Configure Resend (or SES/Postmark/Brevo) with a verified
+      sending domain **before** testing with real players, and keep
+      *Confirm email* ON. Raise the 30/hour post-SMTP limit in
+      Authentication → Rate Limits if needed.
+- [ ] **Google login**: create a *Web application* OAuth client in Google
+      Cloud Console whose authorized redirect URI is
+      `https://<project-ref>.supabase.co/auth/v1/callback`, then paste the
+      client ID/secret in Authentication → Providers → Google. Add test
+      users while the consent screen is in *Testing*; publish it before the
+      store release. The app uses the browser flow, so no Android/iOS
+      Google client is needed.
+- [ ] **Apple login**: needs the Apple Developer Program. Create a primary
+      App ID (`com.tande.app`) with Sign in with Apple, a Services ID
+      (e.g. `com.tande.app.web`), and a Sign in with Apple key (`.p8`).
+      In the Services ID, register domain `<project-ref>.supabase.co` and
+      return URL `https://<project-ref>.supabase.co/auth/v1/callback`.
+      Paste the Services ID, Team ID, Key ID and private key into
+      Authentication → Providers → Apple. Rotate the client secret every
+      6 months (calendar reminder) — the OAuth flow fails when it expires.
 - [ ] **Real-backend smoke test on your phone**: install a release build with
       the Supabase defines, then sign up → create tournament → request
       inscription → share to WhatsApp → see it appear. Mock tests prove
