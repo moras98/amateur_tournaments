@@ -134,7 +134,7 @@ starts empty); returning users go straight to their destination.
 
 ```bash
 flutter analyze
-flutter test        # 215 tests (11 skipped)
+flutter test        # 217 tests (11 skipped)
 ```
 
 Widget tests drive the app through `test/support/harness.dart`

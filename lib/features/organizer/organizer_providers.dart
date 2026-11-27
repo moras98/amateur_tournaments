@@ -26,6 +26,21 @@ final myTournamentsProvider = FutureProvider<List<TournamentModel>>((
   return [...upcoming, ...past];
 });
 
+/// Pending requests across the organizer's events, for the Organize tab
+/// badge. Zero for non-organizers and on a failed load: the badge is a
+/// hint, never a gate.
+final pendingRequestsCountProvider = FutureProvider<int>((ref) async {
+  final tournaments = await ref.watch(myTournamentsProvider.future);
+  if (tournaments.isEmpty) return 0;
+  try {
+    return await ref
+        .watch(inscriptionRepositoryProvider)
+        .countPendingForTournaments(tournaments.map((t) => t.id).toList());
+  } catch (_) {
+    return 0;
+  }
+});
+
 /// Active = not closed and not over yet. This is the unit the free tier
 /// counts (`AppConstants.freeActiveTournaments`): a past or manually closed
 /// event must not keep an organizer walled out of the next one.

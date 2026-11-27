@@ -10,6 +10,7 @@ import 'package:tande/features/explore/explore_screen.dart';
 import 'package:tande/features/inscriptions/my_inscriptions_screen.dart';
 import 'package:tande/features/organizer/event_form_screen.dart';
 import 'package:tande/features/organizer/event_requests_screen.dart';
+import 'package:tande/features/organizer/organizer_providers.dart';
 import 'package:tande/features/organizer/organizer_screen.dart';
 import 'package:tande/features/profile/profile_screen.dart';
 import 'package:tande/features/pro/paywall_screen.dart';
@@ -257,15 +258,18 @@ CustomTransitionPage<void> _pushPage(GoRouterState state, Widget child) {
 }
 
 /// Bottom-navigation shell around the root destinations.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    // New inscription requests land here, not in a push notification yet:
+    // the badge is what makes them visible without opening the tab.
+    final pending = ref.watch(pendingRequestsCountProvider).valueOrNull ?? 0;
 
     // Floating capsule (design.md §7): bordered surface pill floating on the
     // page tint — the cards' tonal recipe, no shadow. SafeArea runs outside
@@ -314,8 +318,16 @@ class AppShell extends StatelessWidget {
                     label: l10n.navInscriptions,
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.emoji_events_outlined),
-                    selectedIcon: Icon(Icons.emoji_events),
+                    icon: Badge(
+                      isLabelVisible: pending > 0,
+                      label: Text('$pending'),
+                      child: const Icon(Icons.emoji_events_outlined),
+                    ),
+                    selectedIcon: Badge(
+                      isLabelVisible: pending > 0,
+                      label: Text('$pending'),
+                      child: const Icon(Icons.emoji_events),
+                    ),
                     label: l10n.navOrganize,
                   ),
                   NavigationDestination(

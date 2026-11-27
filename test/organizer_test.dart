@@ -104,6 +104,36 @@ void main() {
     expect(find.text('12 de 16 lugares'), findsOneWidget);
   });
 
+  testWidgets('the Organize tab badges pending requests', (tester) async {
+    await tester.pumpWidget(appHarness(signedInAs: 'u-org-1'));
+    await tester.pumpAndSettle();
+
+    final badge = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byType(Badge),
+    );
+    expect(badge, findsOneWidget);
+    expect(tester.widget<Badge>(badge).isLabelVisible, isTrue);
+    expect(
+      find.descendant(of: badge, matching: find.text('2')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a player without events sees no Organize badge', (
+    tester,
+  ) async {
+    await tester.pumpWidget(appHarness(signedInAs: 'u-player-1'));
+    await tester.pumpAndSettle();
+
+    final badge = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byType(Badge),
+    );
+    expect(badge, findsOneWidget);
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+  });
+
   testWidgets('search filters my events by title and venue', (tester) async {
     await tester.pumpWidget(
       appHarness(signedInAs: 'u-org-1', initialView: ExploreView.list),

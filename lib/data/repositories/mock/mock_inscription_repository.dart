@@ -161,6 +161,15 @@ class MockInscriptionRepository implements InscriptionRepository {
       // Parity with the spots_left view: app rows + off-app manual count.
       _store.tournamentById(tournamentId)?.totalConfirmed ?? 0;
 
+  @override
+  Future<int> countPendingForTournaments(List<String> tournamentIds) async {
+    final ids = tournamentIds.toSet();
+    if (ids.isEmpty) return 0;
+    return _store.inscriptions
+        .where((i) => ids.contains(i.tournamentId) && i.isPending)
+        .length;
+  }
+
   /// Moves the oldest `waitlisted` inscription of [tournamentId] to
   /// `confirmed`. No-op when there is nobody waiting or the tournament is
   /// closed (parity with `promote_from_waitlist` in migration 0007).

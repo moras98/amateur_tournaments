@@ -47,4 +47,10 @@ abstract class InscriptionRepository {
 
   /// Number of confirmed inscriptions for a tournament.
   Future<int> countConfirmed(String tournamentId);
+
+  /// Pending requests across [tournamentIds], for the Organize tab badge.
+  ///
+  /// One call for every owned event instead of one per event: the badge has
+  /// to be cheap enough to refresh on app start.
+  Future<int> countPendingForTournaments(List<String> tournamentIds);
 }

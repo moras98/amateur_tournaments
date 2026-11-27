@@ -206,4 +206,26 @@ class SupabaseInscriptionRepository implements InscriptionRepository {
     final manual = (tournament?['manual_confirmed'] as num?)?.toInt() ?? 0;
     return appRows + manual;
   }
+
+  /// Max ids per request (same URL-length reason as the tournament counts).
+  static const _pendingChunk = 100;
+
+  @override
+  Future<int> countPendingForTournaments(List<String> tournamentIds) async {
+    final ids = tournamentIds.toSet().toList();
+    if (ids.isEmpty) return 0;
+    var pending = 0;
+    for (var start = 0; start < ids.length; start += _pendingChunk) {
+      final end = start + _pendingChunk < ids.length
+          ? start + _pendingChunk
+          : ids.length;
+      final rows = await _client
+          .from('inscriptions')
+          .select('id')
+          .eq('status', 'pending')
+          .inFilter('tournament_id', ids.sublist(start, end));
+      pending += rows.length;
+    }
+    return pending;
+  }
 }
