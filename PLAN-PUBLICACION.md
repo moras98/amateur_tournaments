@@ -187,9 +187,9 @@ correr el simulador localmente — el QA se hace en device por TestFlight.
 | Tema | Estado | Qué hacer |
 |---|---|---|
 | Idiomas de tienda | ⬜ sólo es (y en en el repo) | Ficha localizada en **es** y **en** como mínimo; pt-BR es el siguiente por tamaño de mercado de fútbol/pádel |
-| Voseo | ⚠️ todo `es*` cae en `es_UY` ("Creá", "anotate") | En México/España suena extranjero. Con `es_UY` como fuente, agregar `es` neutro es trabajo de traducción, no de código — patearlo a la fase 2 |
-| Moneda | ❌ hardcodeada a `$` uruguayo (§4.9) | Un organizador de Madrid escribe 25 y la app muestra "$ 25" |
-| Escala de datos | ❌ sin filtro geográfico ni paginación (§4.8) | Con 1000+ torneos el "cerca tuyo" empieza a mentir en silencio |
+| Voseo | ⚠️ `es` es la base con copy uruguayo ("Creá", "anotate") | En México/España suena extranjero. Agregar un `es` neutro es trabajo de traducción, no de código — fase 2 |
+| Moneda | ✅ columna `currency` + selector por evento; formato con el separador del idioma | — |
+| Escala de datos | 🟡 paginación con "ver más" y tope de 1000 filas | Falta ordenar por distancia en el servidor (RPC con haversine/PostGIS) para densidades altas |
 | Precios por país | ⬜ | Activar tiers por poder de compra (Apple "alternate tiers", Google PPP): US$ 4,99 en Brasil es caro, en Suiza es barato |
 | Impuestos | ✅ | Apple y Google son merchant of record y liquidan VAT/GST; vos facturás exportación de servicios en UY |
 | ASO | ❌ "Tande" está tomado 5+ veces | Global empeora la colisión: el título solo no te encuentra nadie. Se gana con "torneos/cuadro/inscripción" en la descripción |
@@ -329,6 +329,8 @@ en el aire y el organizador pierde el pedido. **Fix mínimo (6-8 h):** Supabase 
 
 ### 4.8 🔴 Global: la consulta de torneos no filtra por cercanía ni pagina
 
+> ✅ **Implementado (parcial):** caja geográfica en el servidor, página de 200 con "ver más" y tope de 1000. Queda ordenar por distancia en el servidor para densidades altas.
+
 `lib/data/repositories/supabase/supabase_tournament_repository.dart:41-42`:
 
 ```dart
@@ -357,6 +359,8 @@ is the upgrade path"). Con datos de una ciudad funciona perfecto; con datos glob
 5. Test que falle con >1000 filas simuladas (el mock no lo va a detectar nunca).
 
 ### 4.9 🟠 Global: la moneda está hardcodeada a peso uruguayo
+
+> ✅ **Implementado:** columna `currency` (0009), selector en el formulario y `formatCost` con el separador del idioma.
 
 `lib/core/utils/format.dart:47-57`: `formatCost` formatea siempre con `locale: appLocale`
 (`es_UY`), `symbol: '$'` y patrón `$ #,##0`. Un organizador de Madrid que escribe 25 ve
