@@ -537,6 +537,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exploreLoadError => 'Algo salió mal al cargar los eventos.';
 
   @override
+  String get loadMore => 'Ver más';
+
+  @override
   String mapClusterSemantics(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

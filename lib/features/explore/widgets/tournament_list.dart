@@ -15,10 +15,17 @@ class TournamentList extends ConsumerWidget {
     super.key,
     required this.tournaments,
     this.userLocation,
+    this.hasMore = false,
+    this.onLoadMore,
   });
 
   final List<TournamentModel> tournaments;
   final LatLng? userLocation;
+
+  /// The store has rows after this page: show the "load more" footer.
+  final bool hasMore;
+
+  final VoidCallback? onLoadMore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,6 +35,8 @@ class TournamentList extends ConsumerWidget {
             ref.read(exploreFiltersProvider.notifier).clearAll(),
       );
     }
+
+    final showFooter = hasMore && onLoadMore != null;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -48,9 +57,18 @@ class TournamentList extends ConsumerWidget {
           16,
           24 + navBarClearanceOf(context),
         ),
-        itemCount: tournaments.length,
+        itemCount: tournaments.length + (showFooter ? 1 : 0),
         separatorBuilder: (context, index) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
+          if (index == tournaments.length) {
+            return Center(
+              child: FilledButton.tonalIcon(
+                onPressed: onLoadMore,
+                icon: const Icon(Icons.expand_more),
+                label: Text(AppLocalizations.of(context)!.loadMore),
+              ),
+            );
+          }
           final tournament = tournaments[index];
           // Staggered fade-in entrance (capped so long lists don't wait).
           return AnimateIn(

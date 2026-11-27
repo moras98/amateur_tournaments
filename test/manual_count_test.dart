@@ -36,7 +36,7 @@ class SlowManualRepository implements TournamentRepository {
   }
 
   @override
-  Future<List<TournamentModel>> fetchTournaments(TournamentQuery query) =>
+  Future<TournamentPage> fetchTournaments(TournamentQuery query) =>
       _inner.fetchTournaments(query);
 
   @override

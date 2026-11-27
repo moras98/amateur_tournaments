@@ -7,7 +7,9 @@ import 'package:tande/data/repositories/mock/mock_tournament_repository.dart';
 import 'package:tande/data/repositories/supabase/supabase_tournament_repository.dart';
 import 'package:tande/data/repositories/tournament_repository.dart';
 import 'package:tande/features/explore/explore_providers.dart';
+import 'package:tande/features/explore/widgets/tournament_list.dart';
 import 'package:tande/features/tournament/tournament_detail_screen.dart';
+import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:tande/models/tournament_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -45,6 +47,38 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Completo'), findsOneWidget);
+    });
+
+    testWidgets('the list offers load more when the page has more rows', (
+      tester,
+    ) async {
+      var loaded = false;
+      final tournament = TournamentModel(
+        id: 'page-test',
+        ownerId: 'u-org-1',
+        sport: 'football',
+        title: 'Torneo de prueba',
+        startTime: DateTime(2026, 12, 1, 19),
+        endTime: DateTime(2026, 12, 1, 21),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: TournamentList(
+              tournaments: [tournament],
+              hasMore: true,
+              onLoadMore: () => loaded = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ver más'));
+      expect(loaded, isTrue);
     });
 
     testWidgets('debounced search narrows the results', (tester) async {
@@ -537,6 +571,36 @@ void main() {
       expect(SupabaseTournamentRepository.exploreLimit, lessThan(1000));
     });
 
+    test('Explore pages and reports when another page exists', () async {
+      final store = MockStore()..tournaments.clear();
+      final repository = MockTournamentRepository(store);
+      final now = DateTime.now();
+      for (var i = 0; i < 5; i++) {
+        store.tournaments.add(
+          TournamentModel(
+            id: 'page-$i',
+            ownerId: 'u-org-1',
+            sport: 'football',
+            title: 'Torneo $i',
+            startTime: now.add(Duration(days: i + 1)),
+            endTime: now.add(Duration(days: i + 2)),
+          ),
+        );
+      }
+
+      final first = await repository.fetchTournaments(
+        const TournamentQuery(limit: 3),
+      );
+      expect(first.items, hasLength(3));
+      expect(first.hasMore, isTrue);
+
+      final second = await repository.fetchTournaments(
+        const TournamentQuery(limit: 3, offset: 3),
+      );
+      expect(second.items, hasLength(2));
+      expect(second.hasMore, isFalse);
+    });
+
     test(
       'Explore drops events that already ended; the owner keeps them',
       () async {
@@ -557,7 +621,7 @@ void main() {
         final explore = await repository.fetchTournaments(
           const TournamentQuery(),
         );
-        expect(explore.any((t) => t.id == 'past-1'), isFalse);
+        expect(explore.items.any((t) => t.id == 'past-1'), isFalse);
 
         // The organizer's list keeps the full history (no date cut there).
         final owned = await repository.fetchByOwner('u-org-1');

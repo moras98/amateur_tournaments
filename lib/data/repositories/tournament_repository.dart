@@ -3,6 +3,17 @@ import 'dart:typed_data';
 import 'package:tande/models/tournament_model.dart';
 import 'package:latlong2/latlong.dart';
 
+/// One page of Explore results plus whether the store has more rows after it.
+///
+/// `hasMore` comes from asking for one extra row (the sentinel), so the UI
+/// can offer "load more" instead of silently stopping at the page cap.
+class TournamentPage {
+  const TournamentPage(this.items, {this.hasMore = false});
+
+  final List<TournamentModel> items;
+  final bool hasMore;
+}
+
 /// Filter/sort options shared by map and list views.
 class TournamentQuery {
   const TournamentQuery({
@@ -12,7 +23,14 @@ class TournamentQuery {
     this.near,
     this.onlyOpen = false,
     this.maxDistanceKm,
+    this.limit = defaultLimit,
+    this.offset = 0,
   });
+
+  /// Default page size. PostgREST cuts any response at 1000 rows, and the
+  /// distance filter/sort runs client-side, so the page stays bounded; the
+  /// caller raises [limit] to load the next page.
+  static const defaultLimit = 200;
 
   /// Filter by sport (`football`, `padel`, ...); empty = every sport.
   final List<String> sports;
@@ -32,6 +50,12 @@ class TournamentQuery {
   /// Drop results farther than this from [near].
   final double? maxDistanceKm;
 
+  /// Maximum rows this query asks for.
+  final int limit;
+
+  /// Rows to skip (pagination).
+  final int offset;
+
   TournamentQuery copyWith({
     List<String>? sports,
     String? Function()? text,
@@ -39,6 +63,8 @@ class TournamentQuery {
     LatLng? Function()? near,
     bool? onlyOpen,
     double? Function()? maxDistanceKm,
+    int? limit,
+    int? offset,
   }) {
     return TournamentQuery(
       sports: sports ?? this.sports,
@@ -49,6 +75,8 @@ class TournamentQuery {
       maxDistanceKm: maxDistanceKm != null
           ? maxDistanceKm()
           : this.maxDistanceKm,
+      limit: limit ?? this.limit,
+      offset: offset ?? this.offset,
     );
   }
 }
@@ -58,7 +86,7 @@ class TournamentQuery {
 /// Supabase implementation: `SupabaseTournamentRepository`;
 /// mock: `MockTournamentRepository`.
 abstract class TournamentRepository {
-  Future<List<TournamentModel>> fetchTournaments(TournamentQuery query);
+  Future<TournamentPage> fetchTournaments(TournamentQuery query);
 
   Future<TournamentModel?> fetchById(String id);
 

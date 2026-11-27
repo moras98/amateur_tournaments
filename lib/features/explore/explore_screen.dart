@@ -109,7 +109,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   ],
                 ),
               ),
-              data: (tournaments) {
+              data: (page) {
+                final tournaments = page.items;
                 // Map states: wait for the device location (the map never
                 // preloads a hardcoded city), then frame the user or, without
                 // one, the pins themselves — and ask to retry when there is
@@ -154,6 +155,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           key: const ValueKey('list'),
                           tournaments: tournaments,
                           userLocation: user,
+                          hasMore: page.hasMore,
+                          onLoadMore: () =>
+                              ref.read(explorePageProvider.notifier).state++,
                         ),
                 );
               },
@@ -172,6 +176,21 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               actions: _rowActions(view: view, filterCount: filterCount),
             ),
           ),
+          // The map is the default view, so the page cap needs a visible
+          // way forward there too — otherwise events past the first page
+          // simply never get a pin.
+          if (view == ExploreView.map &&
+              (results.valueOrNull?.hasMore ?? false))
+            Positioned(
+              right: 16,
+              bottom: navBarClearanceOf(context) + 16,
+              child: FilledButton.tonalIcon(
+                onPressed: () =>
+                    ref.read(explorePageProvider.notifier).state++,
+                icon: const Icon(Icons.expand_more),
+                label: Text(l10n.loadMore),
+              ),
+            ),
         ],
       ),
     );

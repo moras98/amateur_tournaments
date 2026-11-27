@@ -1100,6 +1100,12 @@ abstract class AppLocalizations {
   /// **'Algo salió mal al cargar los eventos.'**
   String get exploreLoadError;
 
+  /// No description provided for @loadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más'**
+  String get loadMore;
+
   /// No description provided for @mapClusterSemantics.
   ///
   /// In es, this message translates to:

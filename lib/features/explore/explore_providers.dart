@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:tande/core/location/location_service.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/data/repositories/tournament_repository.dart';
-import 'package:tande/models/tournament_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -62,11 +61,16 @@ class ExploreFiltersController extends Notifier<ExploreFilters> {
     return const ExploreFilters();
   }
 
+  /// A new filter set starts a new result set: drop any "load more" pages
+  /// so the first fetch isn't a needlessly large one.
+  void _resetPage() => ref.read(explorePageProvider.notifier).state = 1;
+
   /// Debounced so typing doesn't refetch on every keystroke.
   void search(String value) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
       state = state.copyWith(text: value);
+      _resetPage();
     });
   }
 
@@ -74,16 +78,25 @@ class ExploreFiltersController extends Notifier<ExploreFilters> {
   void searchNow(String value) {
     _debounce?.cancel();
     state = state.copyWith(text: value);
+    _resetPage();
   }
 
   /// Applies the sport selection explicitly (multi-select) — from here on
   /// the profile default no longer drives Explore.
-  void setSports(List<String> sports) => state = state.copyWith(sports: sports);
+  void setSports(List<String> sports) {
+    state = state.copyWith(sports: sports);
+    _resetPage();
+  }
 
-  void setMaxDistance(double? km) =>
-      state = state.copyWith(maxDistanceKm: () => km);
+  void setMaxDistance(double? km) {
+    state = state.copyWith(maxDistanceKm: () => km);
+    _resetPage();
+  }
 
-  void setOnlyOpen(bool value) => state = state.copyWith(onlyOpen: value);
+  void setOnlyOpen(bool value) {
+    state = state.copyWith(onlyOpen: value);
+    _resetPage();
+  }
 
   /// Clears filters and the search text (empty-state "Borrar filtros").
   /// The sport filter widens to *every* sport: the escape hatch when the
@@ -91,6 +104,7 @@ class ExploreFiltersController extends Notifier<ExploreFilters> {
   void clearAll() {
     _debounce?.cancel();
     state = const ExploreFilters(sports: []);
+    _resetPage();
   }
 
   /// Clears filters but keeps the search text (it has its own clear button).
@@ -98,6 +112,7 @@ class ExploreFiltersController extends Notifier<ExploreFilters> {
   void reset() {
     _debounce?.cancel();
     state = ExploreFilters(text: state.text, sports: const []);
+    _resetPage();
   }
 }
 
@@ -125,15 +140,20 @@ final exploreFilterCountProvider = Provider<int>((ref) {
       (filters.onlyOpen ? 1 : 0);
 });
 
+/// How many pages of Explore results the user has asked for. Each page is
+/// [TournamentQuery.defaultLimit] rows; the list's "load more" bumps this.
+/// Cumulative (limit × pages) instead of append-only, so distance sorting
+/// still sees every loaded row at once.
+final explorePageProvider = StateProvider<int>((ref) => 1);
+
 /// The tournaments currently shown on Explore.
 ///
 /// Re-runs when filters change or the device location arrives (which switches
 /// sorting from date to distance).
-final exploreResultsProvider = FutureProvider<List<TournamentModel>>((
-  ref,
-) async {
+final exploreResultsProvider = FutureProvider<TournamentPage>((ref) async {
   final filters = ref.watch(exploreFiltersProvider);
   final location = ref.watch(userLocationProvider).valueOrNull;
+  final page = ref.watch(explorePageProvider);
 
   // Sport filter: an explicit selection, else the signed-in profile's
   // sports. The profile is awaited only while the default drives the query,
@@ -158,6 +178,7 @@ final exploreResultsProvider = FutureProvider<List<TournamentModel>>((
           near: location,
           onlyOpen: filters.onlyOpen,
           maxDistanceKm: filters.maxDistanceKm,
+          limit: TournamentQuery.defaultLimit * page,
         ),
       );
 });

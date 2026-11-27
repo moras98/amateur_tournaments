@@ -24,17 +24,17 @@ class SupabaseTournamentRepository implements TournamentRepository {
   /// and 'spots_left'"). An explicit query is deterministic.
   static const _select = '*';
 
-  /// Cap for one Explore fetch. PostgREST cuts any response at 1000 rows,
-  /// and the distance filter/sort runs client-side: without an explicit
-  /// limit, a growing table hands each user an arbitrary slice ordered by
-  /// date — never the nearby events the screen promises, and with no error
-  /// to say so. 200 rows by start_time (indexed since 0002) keeps the page
-  /// bounded; a PostGIS `order by location <->` RPC remains the upgrade
-  /// path for true distance ordering.
-  static const exploreLimit = 200;
+  /// Default page size for Explore (see [TournamentQuery.defaultLimit]).
+  ///
+  /// PostgREST cuts any response at 1000 rows, and the distance filter/sort
+  /// runs client-side, so the page stays bounded. Asking for one extra row
+  /// tells the UI whether "load more" is worth offering; a PostGIS
+  /// `order by location <->` RPC remains the upgrade path for true
+  /// distance ordering.
+  static const exploreLimit = TournamentQuery.defaultLimit;
 
   @override
-  Future<List<TournamentModel>> fetchTournaments(TournamentQuery query) async {
+  Future<TournamentPage> fetchTournaments(TournamentQuery query) async {
     // Only what's still running or upcoming: past events drop out of
     // Explore. `fetchByOwner` deliberately doesn't filter — the organizer
     // keeps their history.
@@ -79,11 +79,16 @@ class SupabaseTournamentRepository implements TournamentRepository {
           .lte('longitude', box.lonMax);
     }
 
-    final rows = await request.order('start_time').limit(exploreLimit);
+    // One extra row is the sentinel: if it arrives, there is another page.
+    final rows = await request
+        .order('start_time')
+        .range(query.offset, query.offset + query.limit);
+    final hasMore = rows.length > query.limit;
+    final pageRows = hasMore ? rows.take(query.limit).toList() : rows;
     final counts = await _confirmedCounts(
-      rows.map((row) => row['id'] as String),
+      pageRows.map((row) => row['id'] as String),
     );
-    var results = rows.map((row) => _fromRow(row, counts)).toList();
+    var results = pageRows.map((row) => _fromRow(row, counts)).toList();
 
     // Distance sorting/filtering happens client-side (mock parity) on top
     // of the server-side box above; a PostGIS `order by location <->` RPC
@@ -107,7 +112,7 @@ class SupabaseTournamentRepository implements TournamentRepository {
     if (query.onlyOpen) {
       results = results.where((t) => t.isOpen).toList();
     }
-    return results;
+    return TournamentPage(results, hasMore: hasMore);
   }
 
   /// Axis-aligned lat/lon box that fully contains the circle of

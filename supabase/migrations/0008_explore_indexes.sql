@@ -9,7 +9,7 @@
 --      [and latitude  between :lat_min and :lat_max]   ← radius box
 --      [and longitude between :lon_min and :lon_max]
 --   order  by start_time                                ← index from 0002
---   limit  200
+--   limit  200            ← first page; "load more" asks for the next
 --
 -- Each new predicate gets its own btree so the planner can combine them
 -- (bitmap AND). Without them the filter degrades to a sequential scan as

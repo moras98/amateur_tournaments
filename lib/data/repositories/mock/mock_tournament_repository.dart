@@ -17,7 +17,7 @@ class MockTournamentRepository implements TournamentRepository {
   final BannerStorage _banners;
 
   @override
-  Future<List<TournamentModel>> fetchTournaments(TournamentQuery query) async {
+  Future<TournamentPage> fetchTournaments(TournamentQuery query) async {
     var results = List<TournamentModel>.of(_store.tournaments);
 
     // Server parity (audit 4.8): Explore only shows what hasn't ended —
@@ -72,7 +72,11 @@ class MockTournamentRepository implements TournamentRepository {
       results.sort((a, b) => a.startTime.compareTo(b.startTime));
     }
 
-    return results;
+    // Server parity: apply the page window last, after every filter, so
+    // `hasMore` describes the same rows the real query would return.
+    final hasMore = results.length > query.offset + query.limit;
+    final page = results.skip(query.offset).take(query.limit).toList();
+    return TournamentPage(page, hasMore: hasMore);
   }
 
   @override

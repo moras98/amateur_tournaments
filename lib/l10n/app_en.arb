@@ -185,6 +185,7 @@
   "switchToList": "Switch to list",
   "switchToMap": "Switch to map",
   "exploreLoadError": "Something went wrong loading the events.",
+  "loadMore": "Load more",
   "mapClusterSemantics": "{count, plural, =1{{count} event here} other{{count} events here}}",
   "@mapClusterSemantics": {
     "placeholders": {
