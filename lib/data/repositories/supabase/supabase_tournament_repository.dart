@@ -147,13 +147,21 @@ class SupabaseTournamentRepository implements TournamentRepository {
     return _fromSingle(row);
   }
 
+  /// Cap for one organizer history fetch. `fetchByOwner` used to fetch every
+  /// event an organizer ever created — a multi-season organizer paid for
+  /// their whole archive on every visit. Newest first keeps the upcoming
+  /// events (the ones the free-tier count and the list care about) inside
+  /// the page; only very old history falls off.
+  static const ownerHistoryLimit = 300;
+
   @override
   Future<List<TournamentModel>> fetchByOwner(String ownerId) async {
     final rows = await _client
         .from('tournaments')
         .select(_select)
         .eq('owner_id', ownerId)
-        .order('start_time');
+        .order('start_time', ascending: false)
+        .limit(ownerHistoryLimit);
     final counts = await _confirmedCounts(
       rows.map((row) => row['id'] as String),
     );

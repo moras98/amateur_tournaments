@@ -14,11 +14,12 @@ organizers (create/edit events, confirm/reject requests, search and sort
 their events, count teams confirmed off the app, close/reopen/delete).
 Confirming or rejecting a request offers a pre-filled WhatsApp message to
 notify the player. **The UI follows the phone's locale**: `es*` devices get
-Uruguayan Spanish (`es_UY`, the source language of the catalog) and `en*`
-devices get English — all copy lives in `lib/l10n/*.arb` (gen-l10n, run
-`flutter gen-l10n` after editing an ARB file). Money always renders
-Uruguayan-peso style (`$ 25.000`) in every language, and the pre-filled
-WhatsApp messages stay Spanish (they're addressed to Uruguayan organizers).
+Spanish (`es`, the source language and Uruguayan copy) and `en*` devices get
+English — all copy lives in `lib/l10n/*.arb` (gen-l10n, run
+`flutter gen-l10n` after editing an ARB file). Money keeps the symbol-first
+house style with the language's thousands separator (`$ 25.000` in Spanish,
+`$ 25,000` in English), and the pre-filled WhatsApp messages stay Spanish
+(they're addressed to Uruguayan organizers).
 
 The profile's phone field splits into a country dial code + national
 number; the dial code defaults to the device location's country (reverse
@@ -133,13 +134,13 @@ starts empty); returning users go straight to their destination.
 
 ```bash
 flutter analyze
-flutter test        # 195 tests (11 skipped)
+flutter test        # 213 tests (11 skipped)
 ```
 
 Widget tests drive the app through `test/support/harness.dart`
 (`appHarness(initialView:, signedIn:, withLocation:, locationOverride:,
 signedInAs:, reverseCountryCode:)`) with fake map tiles and a mocked URL
-launcher. The harness pins the simulated device to `es_UY` (both
+launcher. The harness pins the simulated device to `es` (both
 `localeTestValue` and `localesTestValue` — `Localizations` resolves from the
 plural list), so assertions see the Spanish copy; `test/locale_test.dart`
 switches to English with `pinTestLocale` to cover the other language.
@@ -161,7 +162,7 @@ lib/
   core/        # constants, theme, router, map tiles, formatting, location
   data/        # repositories: abstract + mock + supabase, auth
   features/    # explore, tournament, inscriptions, organizer, auth, profile
-  l10n/        # ARB catalogs (es_UY source + en), labels.dart, generated/
+  l10n/        # ARB catalogs (es source + en), labels.dart, generated/
   models/      # tournament, inscription, user
 ```
 

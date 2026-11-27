@@ -15,6 +15,7 @@ import 'package:tande/features/tournament/tournament_providers.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:tande/l10n/labels.dart';
 import 'package:tande/models/tournament_model.dart';
+import 'package:tande/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -788,6 +789,32 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       setState(() => _saving = false);
       context.push('/pro');
       return;
+    }
+
+    // §4.10-a: publishing promises a way back to the organizer. The contact
+    // sheet can fall back to Instagram/Telegram/a link, but the plan requires
+    // a phone for the first market, so creating an event without one is
+    // blocked here. Edits stay open, otherwise an organizer whose phone was
+    // cleared could not even fix their existing events.
+    if (!_isEditing) {
+      UserModel? me;
+      try {
+        me = await ref.read(currentProfileProvider.future);
+      } catch (_) {
+        // A profile read failure must not block publishing: the contact
+        // channels themselves still gate what players can reach.
+        me = null;
+      }
+      if (!mounted) return;
+      if (me != null && me.phone.trim().isEmpty) {
+        setState(() => _saving = false);
+        showTandeToast(context, l10n.phoneRequiredToPublish);
+        // Same recovery path as the create gate: the form stays on the
+        // stack, so the organizer adds the phone and comes straight back
+        // to the data they already typed.
+        await context.push('/complete-profile');
+        return;
+      }
     }
 
     try {

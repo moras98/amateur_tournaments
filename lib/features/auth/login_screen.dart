@@ -5,6 +5,7 @@ import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/auth/widgets/terms_acceptance.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:tande/l10n/labels.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -274,19 +275,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   label: Text(l10n.continueWith(SocialProvider.google.label)),
                 ),
                 const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _socialLoading != null
-                      ? null
-                      : () => _signInSocial(SocialProvider.apple),
-                  icon: _socialLoading == SocialProvider.apple
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.apple, size: 24),
-                  label: Text(l10n.continueWith(SocialProvider.apple.label)),
-                ),
+                // Apple sign-in only exists on Apple platforms: on Android
+                // the OAuth round-trip needs a web flow we don't support,
+                // and a button that fails reads as a broken app. iOS keeps
+                // it because App Store guidelines require it next to Google.
+                if (defaultTargetPlatform == TargetPlatform.iOS)
+                  OutlinedButton.icon(
+                    onPressed: _socialLoading != null
+                        ? null
+                        : () => _signInSocial(SocialProvider.apple),
+                    icon: _socialLoading == SocialProvider.apple
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.apple, size: 24),
+                    label: Text(l10n.continueWith(SocialProvider.apple.label)),
+                  ),
                 const SizedBox(height: 12),
                 // OAuth has no form of its own, so the acceptance for
                 // Google/Apple sign-ups rides here as fine print.

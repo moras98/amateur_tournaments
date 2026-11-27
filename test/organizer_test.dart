@@ -306,6 +306,72 @@ void main() {
     expect(MockStore().profileById('u-org-1')!.phone, '59899123456');
   });
 
+  testWidgets('creating an event requires a phone even with other channels', (
+    tester,
+  ) async {
+    // The organizer-mode gate accepts any contact channel, but §4.10-a
+    // requires a phone to publish: an Instagram-only organizer reaches the
+    // form, fills it, and is stopped at save time.
+    final store = MockStore();
+    final index = store.profiles.indexWhere((p) => p.id == 'u-org-1');
+    store.profiles[index] = store.profiles[index].copyWith(
+      phone: '',
+      instagram: 'el_turco',
+    );
+    final before = store.tournaments.length;
+
+    await tester.pumpWidget(
+      appHarness(signedInAs: 'u-org-1', initialView: ExploreView.list),
+    );
+    await tester.pumpAndSettle();
+
+    await openOrganizeTab(tester);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(EventFormScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('event-title')),
+      'Copa sin teléfono',
+    );
+
+    final formScrollable = find
+        .descendant(
+          of: find.descendant(
+            of: find.byType(EventFormScreen),
+            matching: find.byType(ListView),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('event-teams')),
+      300,
+      scrollable: formScrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('event-teams')), '8');
+    await tester.enterText(find.byKey(const Key('event-cost')), '20000');
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Publicar evento'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Para publicar tu torneo necesitás un teléfono de contacto en tu perfil.',
+      ),
+      findsOneWidget,
+    );
+    // Still no event, and the organizer lands on their profile to add the
+    // missing phone (the form remains behind it with everything typed).
+    expect(find.byType(ProfileFormScreen), findsOneWidget);
+    expect(store.tournaments.length, before);
+
+    // Let the snackbar dismiss so no timers leak into teardown.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('creating an event publishes it to the app', (tester) async {
     await tester.pumpWidget(
       appHarness(signedInAs: 'u-org-1', initialView: ExploreView.list),

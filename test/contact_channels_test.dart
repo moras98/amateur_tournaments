@@ -148,7 +148,7 @@ void main() {
           // The sheet reads AppLocalizations: the app always installs them.
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('es', 'UY'),
+          locale: const Locale('es'),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -197,7 +197,7 @@ void main() {
           // The sheet reads AppLocalizations: the app always installs them.
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('es', 'UY'),
+          locale: const Locale('es'),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(

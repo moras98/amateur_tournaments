@@ -464,15 +464,16 @@ class _RequestsBadge extends StatelessWidget {
         color: scheme.tertiaryContainer,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Wrap(
+        spacing: 4,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Icon(
             Icons.hourglass_top,
             size: 14,
             color: scheme.onTertiaryContainer,
           ),
-          const SizedBox(width: 4),
           Text(
             l10n.requestsCount(count),
             style: theme.textTheme.labelSmall?.copyWith(

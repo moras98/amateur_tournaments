@@ -8,8 +8,15 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 ///
 /// Entitlement comes from Play itself (past purchases of our products):
 /// there is no server verification yet — LAUNCH.md §7 tracks it as the
-/// follow-up. Until products exist in Play Console [isPro] stays `true`,
-/// so nothing gates (see the contract on [BillingService]).
+/// follow-up. Two things stay deliberately separate:
+///
+/// * [products] empty means "we cannot sell right now" (nothing configured,
+///   or Play unreachable), so the paywall stays informational and nothing
+///   gates. Locking organizers out during a Play outage would be worse than
+///   a free session.
+/// * [isPro] only reflects purchases Play actually reported. It no longer
+///   keys off the catalog, so an empty/failed product query can never grant
+///   Pro on its own.
 class PlayBillingService implements BillingService {
   PlayBillingService({InAppPurchase? iap})
     : _iap = iap ?? InAppPurchase.instance {
@@ -34,7 +41,7 @@ class PlayBillingService implements BillingService {
   List<ProProduct> get products => List.unmodifiable(_products);
 
   @override
-  bool get isPro => _products.isEmpty || _entitled.isNotEmpty;
+  bool get isPro => _entitled.isNotEmpty;
 
   @override
   Stream<void> get changes => _changes.stream;

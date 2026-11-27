@@ -185,6 +185,14 @@
   "switchToList": "Switch to list",
   "switchToMap": "Switch to map",
   "exploreLoadError": "Something went wrong loading the events.",
+  "mapClusterSemantics": "{count, plural, =1{{count} event here} other{{count} events here}}",
+  "@mapClusterSemantics": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "yourLocation": "Your location",
+  "viewEvent": "View event",
   "searchHint": "Search events, courts, cities",
   "noLocationTitle": "We couldn't find your location",
   "noLocationBody": "Turn on location to see tournaments near you.",
@@ -298,6 +306,7 @@
   "invalidAmount": "Enter a valid amount",
   "endDateBeforeStart": "The end date must be after the start date.",
   "eventNotFound": "Event not found",
+  "phoneRequiredToPublish": "To publish your event you need a contact phone in your profile.",
   "capBelowConfirmed": "You can't lower the cap below the confirmed teams ({confirmed}).",
   "eventSaved": "Event saved",
   "eventPublished": "Event published",

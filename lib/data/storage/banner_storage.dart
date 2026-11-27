@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -87,7 +88,7 @@ class SupabaseBannerStorage implements BannerStorage {
   }
 
   @override
-  ImageProvider imageFor(String path) => NetworkImage(
+  ImageProvider imageFor(String path) => CachedNetworkImageProvider(
     _client.storage.from(tournamentBannerBucket).getPublicUrl(path),
   );
 }

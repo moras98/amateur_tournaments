@@ -29,6 +29,10 @@ class TournamentBanner extends ConsumerWidget {
     if (path == null || path.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final image = ref.watch(bannerStorageProvider).imageFor(path);
+    // A 1600px upload on a 96px strip used to decode at full resolution —
+    // several MB per card, churned through the 100 MB image cache while
+    // scrolling. Decode at the size the strip actually paints (device
+    // pixels), keeping the aspect ratio.
     // No Hero here on purpose: the shell keeps every tab alive in one
     // route (StatefulShellRoute.indexedStack), so the same tournament's
     // Explore card and organizer card — both showing the banner — would
@@ -36,17 +40,25 @@ class TournamentBanner extends ConsumerWidget {
     // Explore card.
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: Image(
-        image: image,
-        height: height,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        // A deleted/failed object degrades to a neutral strip instead
-        // of an error wall — the rest of the card stays usable.
-        errorBuilder: (context, error, stackTrace) => ColoredBox(
-          color: theme.colorScheme.surfaceContainerHighest,
-          child: SizedBox(height: height, width: double.infinity),
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final dpr = MediaQuery.devicePixelRatioOf(context);
+          final targetWidth = constraints.maxWidth.isFinite
+              ? (constraints.maxWidth * dpr).round()
+              : 1200;
+          return Image(
+            image: ResizeImage.resizeIfNeeded(targetWidth, null, image),
+            height: height,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            // A deleted/failed object degrades to a neutral strip instead
+            // of an error wall — the rest of the card stays usable.
+            errorBuilder: (context, error, stackTrace) => ColoredBox(
+              color: theme.colorScheme.surfaceContainerHighest,
+              child: SizedBox(height: height, width: double.infinity),
+            ),
+          );
+        },
       ),
     );
   }

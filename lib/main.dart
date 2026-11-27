@@ -95,23 +95,14 @@ class TandeApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      // Follows the phone: any Spanish locale gets the app's Uruguayan
-      // copy (es_UY), English gets English, any other language falls back
-      // to the app's source (Uruguayan Spanish). Also picks the date
-      // locale: money always stays peso-styled regardless.
+      // Follows the phone: any Spanish locale gets the app's Spanish copy,
+      // English gets English, any other language falls back to Spanish (the
+      // app's source language). Dates keep the Uruguayan patterns and money
+      // the house symbol-first style; only grouping follows the language.
       localeResolutionCallback: (device, supported) {
-        final hasEsUy = supported.contains(const Locale('es', 'UY'));
-        Locale resolved;
-        switch (device?.languageCode) {
-          case 'es':
-            resolved = hasEsUy
-                ? const Locale('es', 'UY')
-                : supported.firstWhere((l) => l.languageCode == 'es');
-          case 'en':
-            resolved = supported.firstWhere((l) => l.languageCode == 'en');
-          default:
-            resolved = hasEsUy ? const Locale('es', 'UY') : supported.first;
-        }
+        final resolved = device?.languageCode == 'en'
+            ? const Locale('en')
+            : const Locale('es');
         activeLocale = resolved.languageCode == 'es' ? appLocale : 'en_US';
         return resolved;
       },

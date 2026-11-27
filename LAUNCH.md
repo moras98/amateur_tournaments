@@ -343,4 +343,4 @@ a build flag. If usage grows, the next step is a proxy on the Supabase side
 | Store build | `./scripts/build-release.sh` → `build/app/outputs/bundle/release/app-release.aab` |
 | Backend | `.release.env` (gitignored) → `--dart-define` at build time; without it the app runs on **mocks** |
 | OAuth redirect | `io.supabase.amateurtournaments://login-callback` (registered in manifest + Supabase dashboard — unrelated to the application ID) |
-| Locale | `es_UY` source + `en*` → en; money always `$ 25.000` |
+| Locale | `es` source (Uruguayan copy) + `en*` → en; money `$ 25.000` / `$ 25,000` |

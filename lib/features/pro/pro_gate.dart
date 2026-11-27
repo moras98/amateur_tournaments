@@ -13,8 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// form anyway. This wrapper closes that path; `EventFormScreen._save` keeps
 /// a second check because the count can change while the form is open.
 ///
-/// Paying mode off (Play has no products) and Pro both render [child]
-/// untouched. A failed tournaments load never blocks creation.
+/// Paying mode on (build flag) and Pro → renders [child] untouched. A
+/// failed tournaments load never blocks creation.
 class ProGate extends ConsumerWidget {
   const ProGate({super.key, required this.child});
 

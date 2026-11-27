@@ -45,6 +45,58 @@ class TournamentCard extends StatelessWidget {
     // app the city is the information that must survive.
     final where = t.venueName.isEmpty ? t.city : '${t.city} • ${t.venueName}';
 
+    final identity = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Hero(
+          tag: 'sport-${t.id}',
+          child: SportSticker(sport: t.sport),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1.25,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 6),
+              _MetaLine(icon: Icons.schedule_rounded, text: whenLine),
+              if (where.trim().isNotEmpty) ...[
+                const SizedBox(height: 2),
+                _MetaLine(icon: Icons.place_outlined, text: where),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final price = Text(
+      formatCost(
+        t.inscriptionCost,
+        freeLabel: l10n.free,
+        currency: t.currency,
+      ),
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: theme.colorScheme.onSurface,
+      ),
+    );
+
+    // Two columns are the design at normal sizes, but the price/badge block
+    // is intrinsic: at large text scales it squeezes the title until the row
+    // overflows (design.md §tipo: text must scale to 200%). From ~1.3x the
+    // card switches to stacked rows — identity first, price and spots under
+    // it — which keeps every label readable and the numbers intact.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -59,58 +111,40 @@ class TournamentCard extends StatelessWidget {
               TournamentBanner(tournament: t, radius: 0),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Hero(
-                    tag: 'sport-${t.id}',
-                    child: SportSticker(sport: t.sport),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
+              child: stacked
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        identity,
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            price,
+                            _SpotsBadge(tournament: t),
+                          ],
+                        ),
+                      ],
+                    )
+                  : Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          t.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            height: 1.25,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        Expanded(child: identity),
+                        const SizedBox(width: 10),
+                        // The decision column: price, then how many spots
+                        // are left.
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            price,
+                            const SizedBox(height: 6),
+                            _SpotsBadge(tournament: t),
+                          ],
                         ),
-                        const SizedBox(height: 6),
-                        _MetaLine(icon: Icons.schedule_rounded, text: whenLine),
-                        if (where.trim().isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          _MetaLine(icon: Icons.place_outlined, text: where),
-                        ],
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  // The decision column: price, then how many spots are left.
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        formatCost(
-                          t.inscriptionCost,
-                          freeLabel: l10n.free,
-                          currency: t.currency,
-                        ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      _SpotsBadge(tournament: t),
-                    ],
-                  ),
-                ],
-              ),
             ),
           ],
         ),

@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 /// The app follows the phone's locale (main.dart's locale resolution):
-/// English device locales render the English copy, while money keeps the
-/// Uruguayan-peso layout (`$ 25.000`) in every language.
+/// English device locales render the English copy, and money switches to
+/// English grouping (`$ 25,000`) while keeping the house symbol-first style.
 void main() {
-  testWidgets('an English device locale renders English, peso-style money', (
+  testWidgets('an English device locale renders English, comma-grouped money', (
     tester,
   ) async {
     // `appHarness` pins es_UY when called, so override after it and before
@@ -27,7 +27,8 @@ void main() {
     expect(find.text('4 spots free'), findsOneWidget);
     expect(find.text('Explorar'), findsNothing);
 
-    // …and money still reads `$ 25.000`, not `$25,000`.
-    expect(find.text(r'$ 25.000'), findsOneWidget);
+    // …and money reads `$ 25,000`, not the Spanish `$ 25.000`.
+    expect(find.text(r'$ 25,000'), findsOneWidget);
+    expect(find.text(r'$ 25.000'), findsNothing);
   });
 }

@@ -130,14 +130,14 @@ Widget appHarness({
   TournamentRepository? tournaments,
 }) {
   // The app follows the phone's locale: tests pin the simulated device to
-  // Uruguayan Spanish so every assertion sees the Spanish copy (override
-  // with `pinTestLocale` before pumping to exercise another locale). Both
+  // Spanish so every assertion sees the Spanish copy (override with
+  // `pinTestLocale` before pumping to exercise another locale). Both
   // spellings are pinned: `Localizations` resolves from `platformDispatcher
   // .locales`, while Material/Cupertino read the singular `locale`.
   TestWidgetsFlutterBinding.ensureInitialized();
   TestWidgetsFlutterBinding.instance.platformDispatcher
-    ..localeTestValue = const Locale('es', 'UY')
-    ..localesTestValue = const [Locale('es', 'UY')];
+    ..localeTestValue = const Locale('es')
+    ..localesTestValue = const [Locale('es')];
 
   return ProviderScope(
     overrides: [
@@ -189,11 +189,11 @@ void mockUrlLauncher(WidgetTester tester) {
 }
 
 /// The app follows the phone's locale, so tests pin the simulated device
-/// to Uruguayan Spanish — they assert the Spanish copy. A test can
-/// override this before `pumpWidget` to exercise another locale.
+/// to Spanish — they assert the Spanish copy. A test can override this
+/// before `pumpWidget` to exercise another locale.
 void pinTestLocale(
   WidgetTester tester, [
-  Locale locale = const Locale('es', 'UY'),
+  Locale locale = const Locale('es'),
 ]) {
   tester.binding.platformDispatcher
     ..localeTestValue = locale

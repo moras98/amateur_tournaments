@@ -73,8 +73,9 @@ Rules:
 - Sentence case; **no all-caps** except tiny status labels
   (`ABIERTO`, `COMPLETO`, `CERRADO`) via `status.label.toUpperCase()`.
 - Never mix weights beyond the table (e.g. no 300 or 500 body text).
-- Money `$ 25.000`, dates `sáb 3 oct • 19:00` (es_UY, via
-  `core/utils/format.dart` — don't format by hand).
+- Money `$ 25.000` (Spanish) / `$ 25,000` (English), dates
+  `sáb 3 oct • 19:00` (es_UY, via `core/utils/format.dart` — don't format by
+  hand).
 
 ## 4. Spacing & layout
 
@@ -378,20 +379,20 @@ anotaste a nada", never "No hay resultados."
 - Text scales up to 200%: prefer `Wrap`/`Expanded` over fixed widths.
 - Icon-only buttons need `tooltip` from `l10n` — never a hardcoded string.
 - **The UI follows the phone's locale.** Every string comes from gen-l10n
-  (`lib/l10n/app_es_UY.arb` is the source/template, `app_en.arb` mirrors it
-  key for key, `app_es.arb` is the empty base `gen-l10n` requires).
-  `main.dart`'s `localeResolutionCallback` resolves: any `es*` device →
-  `es_UY`, any `en*` → `en`, anything else → `es_UY`. No hardcoded UI
-  strings; shared vocabulary (sports, statuses, countries) lives in
-  `lib/l10n/labels.dart` extensions.
-- **Money always renders Uruguayan-peso style** (`$ 25.000`) in every
-  language — `formatCost` never localizes the layout, only the "Gratis"
-  label. Dates/pickers follow the resolved locale (`activeLocale`).
+  (`lib/l10n/app_es.arb` is the source/template with the Uruguayan copy,
+  `app_en.arb` mirrors it key for key). `main.dart`'s
+  `localeResolutionCallback` resolves: any `es*` device → `es`, any `en*` →
+  `en`, anything else → `es`. No hardcoded UI strings; shared vocabulary
+  (sports, statuses, countries) lives in `lib/l10n/labels.dart` extensions.
+- **Money keeps the symbol-first house style** and follows the language for
+  thousands separators (`$ 25.000` in Spanish, `$ 25,000` in English) —
+  `formatCost` only localizes grouping and the "Gratis" label. Dates/pickers
+  follow the resolved locale (`activeLocale`).
 - One-handed use: primary actions in the bottom half of the screen.
 
 ## 12. Copy (Uruguayan Spanish)
 
-- es_UY is the **source language** of the ARB catalog: the voseo copy is
+- Spanish (Uruguayan copy) is the **source language** of the ARB catalog: the voseo copy is
   the template everything else translates from (English lives in
   `app_en.arb` with identical keys — keep the two in sync; ARB files are
   plain JSON, no comments).
@@ -427,7 +428,7 @@ anotaste a nada", never "No hay resultados."
 | Tande Pro (paywall, entitlement, Play Billing) | `lib/features/pro/`, `lib/data/billing/` |
 | Sport colors/icons | `lib/core/sports.dart` |
 | Date/money formatting | `lib/core/utils/format.dart` |
-| UI strings (es_UY source + English) | `lib/l10n/app_es_UY.arb`, `lib/l10n/app_en.arb` → `flutter gen-l10n` |
+| UI strings (Spanish source + English) | `lib/l10n/app_es.arb`, `lib/l10n/app_en.arb` → `flutter gen-l10n` |
 | Sport/status/country vocabulary | `lib/l10n/labels.dart` |
 | App icon/splash (`#1B8A5A`) | `assets/icon*.png`, `pubspec.yaml` |
 | Sport sticker / player avatar (squircle) | `lib/core/widgets/sport_sticker.dart` |

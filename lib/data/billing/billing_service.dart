@@ -23,10 +23,11 @@ class ProProduct {
 
 /// Subscription plumbing behind Tande Pro (LAUNCH.md §7).
 ///
-/// Entitlement contract: [isPro] starts `true` and only becomes a real
-/// gate once Play reports configured products — an app without products
-/// in Play Console must never block anyone (closed testers, dev builds,
-/// tests).
+/// Entitlement contract: [products] empty means paying mode is off (nothing
+/// configured, or Play unreachable) and callers must not gate. When products
+/// exist, [isPro] reflects only the purchases Play reported — an app that
+/// cannot reach the store never blocks anyone, and a failed catalog query
+/// never grants Pro by itself.
 abstract class BillingService {
   /// The plans Play offers here. Empty = paying mode off.
   List<ProProduct> get products;

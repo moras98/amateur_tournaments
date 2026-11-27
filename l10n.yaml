@@ -2,6 +2,6 @@
 # Spanish (Uruguayan) is the source language and the fallback for any
 # untranslated message; English follows the phone's locale.
 arb-dir: lib/l10n
-template-arb-file: app_es_UY.arb
+template-arb-file: app_es.arb
 output-localization-file: app_localizations.dart
 output-dir: lib/l10n/generated

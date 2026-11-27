@@ -530,6 +530,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreLoadError => 'Something went wrong loading the events.';
 
   @override
+  String mapClusterSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events here',
+      one: '$count event here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yourLocation => 'Your location';
+
+  @override
+  String get viewEvent => 'View event';
+
+  @override
   String get searchHint => 'Search events, courts, cities';
 
   @override
@@ -834,6 +851,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventNotFound => 'Event not found';
+
+  @override
+  String get phoneRequiredToPublish =>
+      'To publish your event you need a contact phone in your profile.';
 
   @override
   String capBelowConfirmed(Object confirmed) {

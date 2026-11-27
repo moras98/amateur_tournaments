@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Currency contract (audit 4.9): every tournament stores the ISO 4217
 /// code it is charged in, the country table drives the event form's
-/// default, and amounts render in the house style (symbol first, dot
-/// thousands) with the right symbol per currency.
+/// default, and amounts render in the house style (symbol first, the
+/// language's thousands separator) with the right symbol per currency.
 void main() {
   group('Country currency lookup', () {
     test('the home market and its fallback are UYU', () {
@@ -76,6 +76,18 @@ void main() {
       expect(currencySymbol('XXX'), 'XXX');
       expect(currencySymbol('xxx'), 'XXX'); // case-insensitive
       expect(formatCost(10, freeLabel: 'Free', currency: 'XXX'), 'XXX 10');
+    });
+  });
+
+  group('formatDistanceKm', () {
+    tearDown(() => activeLocale = appLocale);
+
+    test('meters below 1 km, decimals follow the language', () {
+      expect(formatDistanceKm(0.42), '420 m');
+      expect(formatDistanceKm(1.5), '1,5 km');
+
+      activeLocale = 'en_US';
+      expect(formatDistanceKm(1.5), '1.5 km');
     });
   });
 

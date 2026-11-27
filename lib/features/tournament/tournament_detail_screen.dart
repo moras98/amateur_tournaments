@@ -889,25 +889,61 @@ class _TournamentHero extends StatelessWidget {
     final theme = Theme.of(context);
     final banner = tournament.bannerPath;
     final hasBanner = banner != null && banner.isNotEmpty;
-    const height = 208.0;
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+    final identity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tournament.title,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            height: 1.15,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _BrandTag(label: sportLabel),
+            _BrandTag(label: kindLabel),
+          ],
+        ),
+      ],
+    );
+
+    final stat = _HeroStat(tournament: tournament);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: height,
+      child: ConstrainedBox(
+        // The hero is a minimum, not a fixed frame: at large text scales the
+        // title/tags/scoreboard need more room, and clipping them would hide
+        // the event's own name (design.md §tipo: scaling to 200%).
+        constraints: const BoxConstraints(minHeight: 208),
         child: Stack(
-          fit: StackFit.expand,
+          // One non-positioned child (the content) defines the height; the
+          // background and scrim fill whatever it becomes.
+          alignment: Alignment.bottomLeft,
           children: [
-            if (hasBanner)
-              TournamentBanner(
-                tournament: tournament,
-                height: height,
-                radius: 0,
-              )
-            else ...[
-              const DecoratedBox(
-                decoration: BoxDecoration(gradient: AppGradients.brand),
-              ),
+            Positioned.fill(
+              child: hasBanner
+                  ? TournamentBanner(
+                      tournament: tournament,
+                      height: 208,
+                      radius: 0,
+                    )
+                  : const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: AppGradients.brand,
+                      ),
+                    ),
+            ),
+            if (!hasBanner)
               // Signature: the pitch drawn on the brand block — a centre
               // circle and the halfway line at 7% white, cropped by the card.
               // Without it the gradient reads as a flat dark rectangle.
@@ -916,18 +952,19 @@ class _TournamentHero extends StatelessWidget {
                   child: CustomPaint(painter: _PitchLines()),
                 ),
               ),
-            ],
             // Scrim only over a photo: the brand gradient is already dark
             // enough for white text, and a scrim on top of it flattens the
             // one brand asset the screen has.
             if (hasBanner)
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00000000), Color(0x8A000000)],
-                    stops: [0.30, 1.0],
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0x8A000000)],
+                      stops: [0.30, 1.0],
+                    ),
                   ),
                 ),
               ),
@@ -935,7 +972,7 @@ class _TournamentHero extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Hero(
                     tag: 'sport-${tournament.id}',
@@ -949,40 +986,21 @@ class _TournamentHero extends StatelessWidget {
                   // Scoreboard: identity on the left, the one number that
                   // decides a tap on the right. A plain title block left the
                   // right half of the hero empty, which is what made it read
-                  // as a decorative rectangle.
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tournament.title,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                height: 1.15,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: [
-                                _BrandTag(label: sportLabel),
-                                _BrandTag(label: kindLabel),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      _HeroStat(tournament: tournament),
-                    ],
-                  ),
+                  // as a decorative rectangle. At large text scales the
+                  // scoreboard drops below the title instead of squeezing it.
+                  if (stacked) ...[
+                    identity,
+                    const SizedBox(height: 12),
+                    stat,
+                  ] else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(child: identity),
+                        const SizedBox(width: 12),
+                        stat,
+                      ],
+                    ),
                 ],
               ),
             ),

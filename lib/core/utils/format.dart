@@ -6,9 +6,10 @@ const appLocale = 'es_UY';
 
 /// Locale dates render in — follows the phone (set by the MaterialApp's
 /// `localeResolutionCallback`): [appLocale] for any Spanish device,
-/// `en_US` otherwise. Money always formats with [appLocale] (its dot
-/// thousands and symbol-first style), whatever the event's currency —
-/// only the symbol changes ("$ 25.000", "€ 25.000").
+/// `en_US` otherwise. Money uses the same locale for grouping (dot thousands
+/// in Spanish, comma thousands in English) while keeping the symbol-first
+/// house style — only the symbol and separators change ("$ 25.000",
+/// "US$ 25,000").
 String activeLocale = appLocale;
 
 /// Date and money formatting helpers.
@@ -67,8 +68,9 @@ String currencySymbol(String currency) {
 
 /// Free events show [freeLabel] ("Gratis" / "Free"), otherwise an amount
 /// in [currency] (ISO 4217, home market by default) in the house style —
-/// symbol first, dot thousands, in every language: "$ 25.000" (UYU),
-/// "€ 25.000" (EUR), "R$ 50.000" (BRL).
+/// symbol first, with the thousands separator of the phone's language:
+/// "$ 25.000" (Spanish) / "$ 25,000" (English). The symbol carries the
+/// currency, so "US$ 25,000" can't be read as twenty-five dollars.
 String formatCost(
   double amount, {
   required String freeLabel,
@@ -77,15 +79,21 @@ String formatCost(
   if (amount <= 0) return freeLabel;
   final symbol = currencySymbol(currency);
   return NumberFormat.currency(
-    // Money keeps this style regardless of the phone's language.
-    locale: appLocale,
+    // Grouping follows the language the rest of the screen is in; the
+    // symbol-first pattern is the house style in both.
+    locale: activeLocale,
     symbol: symbol,
     decimalDigits: 0,
-    // House style: "$ 25.000" (symbol first, dot thousands). `$` is not a
+    // House style: "$ 25.000" / "$ 25,000" (symbol first). `$` is not a
     // NumberFormat metacharacter, so any symbol composes into the pattern.
     customPattern: '$symbol #,##0',
   ).format(amount);
 }
 
-String formatDistanceKm(double km) =>
-    km < 1 ? '${(km * 1000).round()} m' : '${km.toStringAsFixed(1)} km';
+String formatDistanceKm(double km) {
+  if (km < 1) return '${(km * 1000).round()} m';
+  // Same rule as money: the decimal separator follows the screen's
+  // language ("1,5 km" in Spanish, "1.5 km" in English).
+  final value = NumberFormat('#,##0.0', activeLocale).format(km);
+  return '$value km';
+}

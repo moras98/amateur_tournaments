@@ -142,17 +142,21 @@ class _TournamentMapState extends ConsumerState<TournamentMap> {
     );
   }
 
-  Marker _userLocationMarker(LatLng location) {
+  Marker _userLocationMarker(BuildContext context, LatLng location) {
+    final l10n = AppLocalizations.of(context)!;
     return Marker(
       point: location,
       width: 18,
       height: 18,
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.blue,
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black38)],
+      child: Semantics(
+        label: l10n.yourLocation,
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.blue,
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black38)],
+          ),
         ),
       ),
     );
@@ -194,7 +198,7 @@ class _TournamentMapState extends ConsumerState<TournamentMap> {
             // The device dot floats above the pins and never clusters with
             // them.
             if (location != null)
-              MarkerLayer(markers: [_userLocationMarker(location)]),
+              MarkerLayer(markers: [_userLocationMarker(context, location)]),
           ],
         ),
         // OSM attribution (required by its tile usage policy), lifted clear
@@ -286,36 +290,43 @@ class _ClusterMarkersLayer extends StatelessWidget {
       final anchor = camera.screenOffsetToLatLng(center);
 
       if (members.length == 1) {
-        markers.add(_pinMarker(members.first, anchor));
+        markers.add(_pinMarker(context, members.first, anchor));
       } else {
+        final l10n = AppLocalizations.of(context)!;
         markers.add(
           Marker(
             point: anchor,
             width: 44,
             height: 44,
-            child: GestureDetector(
-              key: const Key('map-cluster'),
+            child: Semantics(
+              button: true,
+              label: l10n.mapClusterSemantics(members.length),
               onTap: () => onTapCluster(members),
-              behavior: HitTestBehavior.opaque,
-              child: Center(
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).colorScheme.primary,
-                    border: Border.all(color: Colors.white, width: 2),
-                    boxShadow: const [
-                      BoxShadow(blurRadius: 6, color: Colors.black38),
-                    ],
-                  ),
-                  child: Text(
-                    '${members.length}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+              child: GestureDetector(
+                key: const Key('map-cluster'),
+                excludeFromSemantics: true,
+                onTap: () => onTapCluster(members),
+                behavior: HitTestBehavior.opaque,
+                child: Center(
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).colorScheme.primary,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [
+                        BoxShadow(blurRadius: 6, color: Colors.black38),
+                      ],
+                    ),
+                    child: Text(
+                      '${members.length}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -329,7 +340,12 @@ class _ClusterMarkersLayer extends StatelessWidget {
     return MarkerLayer(markers: markers);
   }
 
-  Marker _pinMarker(TournamentModel tournament, LatLng point) {
+  Marker _pinMarker(
+    BuildContext context,
+    TournamentModel tournament,
+    LatLng point,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
     final accent =
         tournament.isFull || tournament.status != TournamentStatus.open
         ? Colors.grey
@@ -339,24 +355,31 @@ class _ClusterMarkersLayer extends StatelessWidget {
       point: point,
       width: 44,
       height: 44,
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        label: tournament.title,
+        hint: l10n.viewEvent,
         onTap: () => onTapSingle(tournament),
-        behavior: HitTestBehavior.opaque,
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: const [
-                BoxShadow(blurRadius: 6, color: Colors.black38),
-              ],
-            ),
-            child: Icon(
-              sportIcon(tournament.sport),
-              color: Colors.white,
-              size: 20,
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          onTap: () => onTapSingle(tournament),
+          behavior: HitTestBehavior.opaque,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accent,
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: const [
+                  BoxShadow(blurRadius: 6, color: Colors.black38),
+                ],
+              ),
+              child: Icon(
+                sportIcon(tournament.sport),
+                color: Colors.white,
+                size: 20,
+              ),
             ),
           ),
         ),

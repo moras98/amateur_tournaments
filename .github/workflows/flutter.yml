@@ -1,0 +1,43 @@
+name: Flutter
+
+# Analyze + test every push and pull request. The legal-pages workflow
+# (pages.yml) is unrelated: this one guards the app itself.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Same version the project is developed on (flutter --version).
+          flutter-version: 3.44.4
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      # gen-l10n runs as part of analyze/test (generate: true), so missing
+      # localization keys fail here too.
+      - name: Test
+        run: flutter test
