@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:tande/core/location/location_service.dart';
 import 'package:tande/data/repositories/providers.dart';
@@ -178,7 +179,10 @@ final exploreResultsProvider = FutureProvider<TournamentPage>((ref) async {
           near: location,
           onlyOpen: filters.onlyOpen,
           maxDistanceKm: filters.maxDistanceKm,
-          limit: TournamentQuery.defaultLimit * page,
+          limit: min(
+            TournamentQuery.defaultLimit * page,
+            TournamentQuery.maxRows,
+          ),
         ),
       );
 });

@@ -247,22 +247,34 @@ class SupabaseTournamentRepository implements TournamentRepository {
     return tournament.toJson()..remove('created_at');
   }
 
+  /// Max ids per `spots_left` request. PostgREST puts filters in the URL:
+  /// 200 UUIDs already sit near the 8 KB request-line limit, and "load more"
+  /// raises the page size, so the ids are chunked instead of one giant `in`.
+  static const _countsChunk = 100;
+
   /// Confirmed inscription rows per tournament, straight from the view —
-  /// one batched query per fetch. The view counts *app rows only*;
-  /// `manualConfirmed` rides along in the `*` columns and the model sums
-  /// both into `totalConfirmed`.
+  /// batched queries per fetch (see [_countsChunk]). The view counts *app
+  /// rows only*; `manualConfirmed` rides along in the `*` columns and the
+  /// model sums both into `totalConfirmed`.
   Future<Map<String, int>> _confirmedCounts(Iterable<String> ids) async {
     final idList = ids.toList();
     if (idList.isEmpty) return const {};
-    final rows = await _client
-        .from('spots_left')
-        .select('tournament_id, confirmed_teams')
-        .inFilter('tournament_id', idList);
-    return {
-      for (final row in rows)
-        row['tournament_id'] as String:
-            (row['confirmed_teams'] as num?)?.toInt() ?? 0,
-    };
+    final counts = <String, int>{};
+    for (var start = 0; start < idList.length; start += _countsChunk) {
+      final chunk = idList.sublist(
+        start,
+        min(start + _countsChunk, idList.length),
+      );
+      final rows = await _client
+          .from('spots_left')
+          .select('tournament_id, confirmed_teams')
+          .inFilter('tournament_id', chunk);
+      for (final row in rows) {
+        counts[row['tournament_id'] as String] =
+            (row['confirmed_teams'] as num?)?.toInt() ?? 0;
+      }
+    }
+    return counts;
   }
 
   Future<TournamentModel> _fromSingle(Map<String, dynamic> row) async {

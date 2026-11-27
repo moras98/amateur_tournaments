@@ -32,6 +32,9 @@ class TournamentQuery {
   /// caller raises [limit] to load the next page.
   static const defaultLimit = 200;
 
+  /// PostgREST's hard response cut: asking for more cannot return more.
+  static const maxRows = 1000;
+
   /// Filter by sport (`football`, `padel`, ...); empty = every sport.
   final List<String> sports;
 
