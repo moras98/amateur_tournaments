@@ -424,5 +424,24 @@
   "shareEvent": "Compartir evento",
   "shareEventText": "Torneo {title} — {date} en {venue}. {teams}.",
   "shareEventTextLink": "Torneo {title} — {date} en {venue}. {teams}. Anotate en Tande: {link}",
-  "shareFailed": "No pudimos abrir el menú para compartir."
+  "shareFailed": "No pudimos abrir el menú para compartir.",
+
+  "notifNewRequest": "Nueva solicitud para {event}",
+  "@notifNewRequest": {
+    "placeholders": { "event": { "type": "String" } }
+  },
+  "notifConfirmed": "Confirmaron tu inscripción en {event}",
+  "@notifConfirmed": {
+    "placeholders": { "event": { "type": "String" } }
+  },
+  "notifRejected": "Rechazaron tu inscripción en {event}",
+  "@notifRejected": {
+    "placeholders": { "event": { "type": "String" } }
+  },
+  "notifWaitlisted": "Quedaste en lista de espera para {event}",
+  "@notifWaitlisted": {
+    "placeholders": { "event": { "type": "String" } }
+  },
+  "notifFallbackEvent": "tu torneo",
+  "notifView": "Ver"
 }

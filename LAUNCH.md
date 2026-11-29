@@ -15,7 +15,7 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 
 | Item | Status |
 |---|---|
-| App build | ✅ analyze clean, **154/154 tests**, `1.0.0+1` |
+| App build | ✅ analyze clean, **234/234 tests**, `1.0.0+1` |
 | Application ID | ✅ `com.tande.app` (permanent — never change after publish) |
 | Git | ✅ 5 commits, secrets gitignored |
 | Upload keystore | ✅ `~/upload-keystore.jks` + `android/key.properties` |
@@ -110,7 +110,7 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 # after filling .release.env:
 ./scripts/build-release.sh
 # → build/app/outputs/bundle/release/app-release.aab
-# (runs gen-l10n + 140 tests, signs with the upload key, prints the signer)
+# (runs gen-l10n + 234 tests, signs with the upload key, prints the signer)
 ```
 
 - [ ] `.release.env` filled (never commit it — it's gitignored)
@@ -324,6 +324,12 @@ a build flag. If usage grows, the next step is a proxy on the Supabase side
       breadcrumbs y observer de navegación, más eventos de producto en
       Supabase (`analytics_events`, migración `0015`). Falta crear el proyecto
       de Sentry y pegar el DSN antes del build de tienda.
+- [ ] **Push con la app cerrada** (opcional, no bloquea la publicación): con
+      la app abierta ya hay toast en vivo + badge (Realtime). Para avisar con
+      la app cerrada, seguir `docs/NOTIFICATIONS.md`: clave APNs (`.p8`) para
+      iOS, `android/app/google-services.json` + service account para FCM, los
+      secrets de la Edge Function y los dos secretos de Vault. Sin eso, la app
+      funciona igual y sólo falta el push remoto.
 - [ ] **B2B / white label** (clubes, municipios, federaciones): sold and
       delivered outside Play — no billing issue; needs a real offer first
 - [ ] **Mapa a escala**: OpenFreeMap es gratis y sin límite, pero lo mantiene

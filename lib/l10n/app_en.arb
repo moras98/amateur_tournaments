@@ -424,5 +424,12 @@
   "shareEvent": "Share event",
   "shareEventText": "Tournament {title} — {date} at {venue}. {teams}.",
   "shareEventTextLink": "Tournament {title} — {date} at {venue}. {teams}. Sign up on Tande: {link}",
-  "shareFailed": "We couldn't open the share menu."
+  "shareFailed": "We couldn't open the share menu.",
+
+  "notifNewRequest": "New sign-up request for {event}",
+  "notifConfirmed": "Your sign-up for {event} was confirmed",
+  "notifRejected": "Your sign-up for {event} was declined",
+  "notifWaitlisted": "You're on the waitlist for {event}",
+  "notifFallbackEvent": "your tournament",
+  "notifView": "View"
 }

@@ -1243,4 +1243,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shareFailed => 'No pudimos abrir el menú para compartir.';
+
+  @override
+  String notifNewRequest(String event) {
+    return 'Nueva solicitud para $event';
+  }
+
+  @override
+  String notifConfirmed(String event) {
+    return 'Confirmaron tu inscripción en $event';
+  }
+
+  @override
+  String notifRejected(String event) {
+    return 'Rechazaron tu inscripción en $event';
+  }
+
+  @override
+  String notifWaitlisted(String event) {
+    return 'Quedaste en lista de espera para $event';
+  }
+
+  @override
+  String get notifFallbackEvent => 'tu torneo';
+
+  @override
+  String get notifView => 'Ver';
 }

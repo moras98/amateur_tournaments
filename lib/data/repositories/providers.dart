@@ -6,6 +6,7 @@ import 'package:tande/data/auth/supabase_auth_repository.dart';
 import 'package:tande/data/billing/billing_service.dart';
 import 'package:tande/data/billing/mock_billing_service.dart';
 import 'package:tande/data/billing/play_billing_service.dart';
+import 'package:tande/data/notifications/push_service.dart';
 import 'package:tande/data/repositories/inscription_repository.dart';
 import 'package:tande/data/repositories/mock/mock_inscription_repository.dart';
 import 'package:tande/data/repositories/mock/mock_profile_repository.dart';
@@ -67,6 +68,17 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     return SupabaseAuthRepository(Supabase.instance.client);
   }
   return MockAuthRepository();
+});
+
+/// Remote push (APNs on iOS, FCM on Android) and the device-token row.
+///
+/// Mock mode returns a no-op: the app still gets live updates through
+/// Realtime and the Organize badge, and tests never touch a platform channel.
+final pushServiceProvider = Provider<PushService>((ref) {
+  if (!AppConstants.hasSupabase) return const NoopPushService();
+  final service = SupabasePushService(Supabase.instance.client);
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 /// Play Billing (Tande Pro). Real on release builds (the Supabase
@@ -169,6 +181,9 @@ class AuthController extends Notifier<AuthSession?> {
   }
 
   Future<void> signOut() async {
+    // Before clearing the session: the token row is RLS-protected, so the
+    // delete only works while the JWT is still valid.
+    await ref.read(pushServiceProvider).stop();
     await ref.read(authRepositoryProvider).signOut();
     state = null;
   }
@@ -179,6 +194,7 @@ class AuthController extends Notifier<AuthSession?> {
   /// session; dropping the state here is what takes the router to /login
   /// and invalidates every session-derived provider.
   Future<void> deleteAccount() async {
+    await ref.read(pushServiceProvider).stop();
     await ref.read(authRepositoryProvider).deleteAccount();
     state = null;
   }

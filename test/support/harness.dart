@@ -6,7 +6,9 @@ import 'package:tande/data/auth/auth_repository.dart';
 import 'package:tande/data/auth/mock_auth_repository.dart';
 import 'package:tande/data/billing/billing_service.dart';
 import 'package:tande/data/billing/mock_billing_service.dart';
+import 'package:tande/data/notifications/inscription_realtime.dart';
 import 'package:tande/data/repositories/providers.dart';
+import 'package:tande/features/notifications/notification_providers.dart';
 import 'package:tande/data/repositories/tournament_repository.dart';
 import 'package:tande/features/explore/explore_providers.dart';
 import 'package:tande/main.dart';
@@ -117,6 +119,8 @@ class FakeBannerPicker implements BannerPicker {
 ///   sign-up cut); without it, [signedIn]/[signedInAs] build the default.
 /// - [bannerPicker] drives the event form's "Agregar imagen" (the default
 ///   fake cancels every pick, so the platform image channel is never hit).
+/// - [realtime] feeds live inscription events to the notification presenter
+///   (without it, mock mode uses the no-op stream).
 Widget appHarness({
   ExploreView initialView = ExploreView.map,
   bool signedIn = true,
@@ -128,6 +132,7 @@ Widget appHarness({
   AuthRepository? auth,
   BannerPicker? bannerPicker,
   TournamentRepository? tournaments,
+  InscriptionRealtime? realtime,
 }) {
   // The app follows the phone's locale: tests pin the simulated device to
   // Spanish so every assertion sees the Spanish copy (override with
@@ -154,6 +159,10 @@ Widget appHarness({
       // (the default repository is the in-memory mock).
       if (tournaments != null)
         tournamentRepositoryProvider.overrideWithValue(tournaments),
+      // Live inscription events (notifications). Without it, mock mode uses
+      // the no-op stream and the presenter stays quiet.
+      if (realtime != null)
+        inscriptionRealtimeProvider.overrideWith((ref, userId) => realtime),
       reverseGeocodeProvider.overrideWithValue(
         FakeReverseGeocoder(countryCode: reverseCountryCode),
       ),

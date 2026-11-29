@@ -1232,4 +1232,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareFailed => 'We couldn\'t open the share menu.';
+
+  @override
+  String notifNewRequest(String event) {
+    return 'New sign-up request for $event';
+  }
+
+  @override
+  String notifConfirmed(String event) {
+    return 'Your sign-up for $event was confirmed';
+  }
+
+  @override
+  String notifRejected(String event) {
+    return 'Your sign-up for $event was declined';
+  }
+
+  @override
+  String notifWaitlisted(String event) {
+    return 'You\'re on the waitlist for $event';
+  }
+
+  @override
+  String get notifFallbackEvent => 'your tournament';
+
+  @override
+  String get notifView => 'View';
 }

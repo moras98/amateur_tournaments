@@ -7,6 +7,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// FCM is optional at build time: without google-services.json the plugin is
+// not applied, Firebase never initializes, and PushBridge returns no token.
+// That keeps fresh checkouts, CI and mock builds working without credentials;
+// dropping the real file in enables background push (docs/NOTIFICATIONS.md).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Upload keystore for release builds (android/key.properties — gitignored,
 // passwords never committed). Without it, release falls back to the debug key
 // so `flutter run --release` still works on a fresh checkout.
@@ -70,4 +78,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // FCM only delivers Android background notifications; iOS goes straight
+    // to APNs from the Edge Function (no Firebase SDK on iOS).
+    implementation("com.google.firebase:firebase-messaging:26.0.2")
 }

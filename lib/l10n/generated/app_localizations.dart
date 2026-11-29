@@ -2251,6 +2251,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos abrir el menú para compartir.'**
   String get shareFailed;
+
+  /// No description provided for @notifNewRequest.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva solicitud para {event}'**
+  String notifNewRequest(String event);
+
+  /// No description provided for @notifConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmaron tu inscripción en {event}'**
+  String notifConfirmed(String event);
+
+  /// No description provided for @notifRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazaron tu inscripción en {event}'**
+  String notifRejected(String event);
+
+  /// No description provided for @notifWaitlisted.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedaste en lista de espera para {event}'**
+  String notifWaitlisted(String event);
+
+  /// No description provided for @notifFallbackEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'tu torneo'**
+  String get notifFallbackEvent;
+
+  /// No description provided for @notifView.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get notifView;
 }
 
 class _AppLocalizationsDelegate

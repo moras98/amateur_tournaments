@@ -4,6 +4,8 @@ import 'package:tande/core/router/app_router.dart';
 import 'package:tande/core/theme/app_theme.dart';
 import 'package:tande/core/utils/format.dart';
 import 'package:tande/data/repositories/providers.dart';
+import 'package:tande/features/notifications/notification_presenter.dart';
+import 'package:tande/features/notifications/notification_providers.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -88,6 +90,8 @@ class TandeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     ref.watch(_analyticsIdentityProvider);
+    // Registers the device token with the session and keeps it fresh.
+    ref.watch(pushCoordinatorProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
@@ -120,7 +124,11 @@ class TandeApp extends ConsumerWidget {
           primaryColor: Theme.of(context).colorScheme.primary,
           brightness: Theme.of(context).brightness,
         ),
-        child: child ?? const SizedBox.shrink(),
+        // Above the Navigator so a toast or a notification tap works from
+        // any screen, including the auth flow.
+        child: NotificationPresenter(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       routerConfig: router,
     );

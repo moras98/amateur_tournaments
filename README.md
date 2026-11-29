@@ -104,6 +104,22 @@ Run the migrations in order (Supabase SQL editor, or `supabase db push`):
     organizer-uploaded banner: `banner_path` on `tournaments`, the public
     `tournament-banners` storage bucket, and owner-scoped upload/delete
     policies keyed on the tournament id folder.
+11. `supabase/migrations/0011_contact_channels.sql` — organizer contact
+    channels (phone, Instagram, Telegram, link) exposed only through the
+    public organizer projection.
+12. `supabase/migrations/0012_delete_account.sql` — account-deletion
+    function/cascades (App Store 5.1.1(v) / Play policy).
+13. `supabase/migrations/0013_no_oversell.sql` — blocks confirming more
+    teams than the event's capacity.
+14. `supabase/migrations/0014_profile_privacy.sql` — `profiles` becomes
+    owner-only; `public_profiles` exposes just the organizer fields and
+    `inscription_player_contacts()` gives organizers their players'
+    contacts.
+15. `supabase/migrations/0015_analytics_events.sql` — first-party,
+    PII-free product analytics (insert-only for clients).
+16. `supabase/migrations/0016_notifications.sql` — `device_tokens` + RLS,
+    `claim_device_token()`, Realtime for `inscriptions`, and the pg_net
+    trigger that calls the `notify-inscription` Edge Function.
 
 All are idempotent (`if not exists` / `drop policy if exists`) — safe to
 re-run. Tournament locations are plain `latitude`/`longitude` columns; **no
@@ -130,11 +146,24 @@ the provider and returns to `io.supabase.amateurtournaments://login-callback`
 First-time OAuth sign-ins land on `/complete-profile` (the profiles row
 starts empty); returning users go straight to their destination.
 
+## Notifications
+
+With the app open, new requests and confirm/reject decisions arrive live
+through **Supabase Realtime**: a toast plus the Organize badge (organizer) or
+a refreshed "My sign-ups" list (player). This needs no setup beyond the
+migrations and works in mock mode's UI too.
+
+Push with the app **closed** is optional and documented step by step in
+[`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md): iOS goes straight to APNs
+(no Firebase SDK), Android uses FCM, and Supabase's Edge Function
+`notify-inscription` is the only server piece. Without the APNs/FCM keys the
+app publishes and works normally — only the closed-app push is missing.
+
 ## Tests
 
 ```bash
 flutter analyze
-flutter test        # 217 tests (11 skipped)
+flutter test        # 234 tests (11 skipped)
 ```
 
 Widget tests drive the app through `test/support/harness.dart`
