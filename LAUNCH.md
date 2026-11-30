@@ -25,7 +25,7 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 | Monetization | ✅ built, **inert** until Play products exist — launch after first users (§7) |
 | Supabase anon key in `.release.env` | ✅ filled — real-backend release AAB built (62.1 MB) |
 | Migrations `0005` … `0015` applied | ✅ `delete_account` RPC live in prod (verified: 42501 anon) · `0014` verificada: anon lee 0 filas de `profiles` · `0015` verificada: anon no puede leer ni insertar en `analytics_events` |
-| Notificaciones | ✅ Realtime (falta aplicar `0016`); ⬜ push con la app cerrada = opcional (APNs/FCM) |
+| Notificaciones | ✅ Realtime (migración `0016` aplicada desde el dashboard); ⬜ push con la app cerrada = opcional (APNs/FCM) |
 | Observabilidad | ✅ crash reporting opt-in con Sentry (`SENTRY_DSN`) + eventos de producto en `analytics_events` |
 | Auth email links (confirm + reset) | ⬜ dashboard allow-list + templates + SMTP propio |
 | Social login (Google/Apple) | ⬜ providers sin configurar en Supabase |
