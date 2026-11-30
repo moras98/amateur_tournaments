@@ -65,6 +65,11 @@ echo
 echo "Built: $AAB ($(du -h "$AAB" | cut -f1))"
 echo "Signer:"
 keytool -printcert -jarfile "$AAB" | head -4
+if [[ ! -f android/app/google-services.json ]]; then
+  echo
+  echo "NOTE: sin android/app/google-services.json no hay push con la app"
+  echo "cerrada (Realtime y el badge siguen funcionando). Ver docs/NOTIFICATIONS.md."
+fi
 echo
 echo "IMPORTANT: back up ~/upload-keystore.jks AND the password in"
 echo "android/key.properties (password manager) — losing both means asking"

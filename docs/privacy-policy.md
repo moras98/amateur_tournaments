@@ -5,7 +5,7 @@ permalink: /privacy-policy/
 
 # Política de Privacidad — Tande
 
-**Última actualización:** 5 de noviembre de 2026
+**Última actualización:** 29 de noviembre de 2026
 
 Tande ("la app") es una aplicación para crear, organizar e inscribirse a
 torneos amateur. Esta política explica qué datos personales recopilamos, para
@@ -33,6 +33,14 @@ jugadores pueden escribirle.
 - Con tu permiso, usamos tu ubicación aproximada o precisa para mostrar la
   distancia a los torneos, ordenarlos por cercanía y centrar el mapa. Podés
   denegar el permiso: la app funciona igual, sin la función de cercanía.
+
+**Notificaciones** (opcional):
+
+- Si aceptás recibir avisos, guardamos el identificador de notificaciones que
+  entrega Apple (APNs) o Google (FCM) para tu dispositivo. Lo usamos sólo para
+  avisarte de solicitudes y decisiones sobre tus torneos; no sirve para
+  identificarte fuera de la app y se borra al cerrar sesión o eliminar la
+  cuenta.
 
 **Contenido que creás:**
 
@@ -77,6 +85,8 @@ jugadores pueden escribirle.
 - Para verificar y mantener tu suscripción Tande Pro, si la contratás.
 - Para entender qué funciones se usan y detectar errores o caídas, sin usar
   esos datos para publicidad.
+- Para enviarte notificaciones sobre inscripciones y decisiones, sólo si las
+  aceptaste (se pueden desactivar en los ajustes del teléfono).
 - Para compartir un torneo por WhatsApp: la app abre WhatsApp con el mensaje
   ya cargado; ese envío se rige por la política de WhatsApp, no por la
   nuestra.
@@ -90,7 +100,7 @@ terceros y no los compartimos salvo con los proveedores de abajo.
 |---|---|---|
 | Supabase | Base de datos, autenticación de cuentas y eventos de uso | Supabase (EE. UU./UE) |
 | Sentry | Reporte de fallos, si está configurado | Sentry (EE. UU./UE) |
-| Google / Apple | Inicio de sesión (si lo elegís) | Google, Apple |
+| Google / Apple | Inicio de sesión (si lo elegís) y entrega de notificaciones | Google, Apple |
 | OpenStreetMap | Mapas y reverse geocoding (nombre de calle/ciudad) | OpenStreetMap |
 | Google Play / App Store | Procesar la suscripción Tande Pro, si está disponible | Google, Apple |
 
@@ -100,7 +110,8 @@ Conservamos tus datos mientras tu cuenta esté activa. Podés eliminar tu cuenta
 desde la app, en Perfil → Eliminar cuenta, o pedir la eliminación escribiendo
 al correo de contacto. La cuenta y sus datos se eliminan o anonimizan en un
 plazo máximo de 30 días (las inscripciones de torneos de otras personas pueden
-conservarse para la integridad del evento).
+conservarse para la integridad del evento). El identificador de notificaciones
+se borra al cerrar sesión y, con la cuenta, en el mismo plazo.
 
 ## 5. Tus derechos
 

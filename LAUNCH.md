@@ -134,14 +134,16 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       - Collected: **name, email, profile photo (from Google/Apple), date of
         birth, gender, phone (optional), approximate/precise location
         (optional), user-generated tournaments/inscriptions**
+      - Device or other IDs: **push notification token** (only if the user
+        accepts notifications; deleted on sign-out)
       - App activity: **in-app actions** (tournament created, inscription
         requested/confirmed, purchase started) · App info and performance:
         **crash logs and diagnostics**
       - Used for app functionality, analytics and diagnostics · **not sold** ·
         **not used for ads**
       - Shared: Supabase (backend and product analytics), Sentry (crash
-        reporting, if configured), Google/Apple (login and purchases),
-        OpenStreetMap (maps)
+        reporting, if configured), Google/Apple (login, purchases and push
+        delivery), OpenStreetMap (maps)
 - [ ] **Content rating** questionnaire (IARC) — sports/organizing tool, no
       violence, no in-app chat between strangers beyond tournament info.
 - [ ] **App access**: give reviewers a working login (demo account with a
