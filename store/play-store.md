@@ -5,7 +5,7 @@ cerrado, sin modismos) y en `en`. Nada de lo que dice acá puede ser mentira: la
 exactamente lo que la app hace hoy (mapa de eventos + inscripción + contacto por WhatsApp).
 
 > **Regla:** si una función no está en `lib/`, no entra en la ficha. Pendientes (cuadros,
-> resultados, notificaciones) quedan para la release que las construya.
+> resultados) quedan para la release que los construya.
 
 ---
 
@@ -107,7 +107,10 @@ las mismas pantallas con la UI en inglés.
 
 - "El cuadro se arma solo", "resultados", "posiciones", "fixture en vivo" → no existe
   (`grep -rn "cuadro\|llave\|partido\|resultado" lib` = 0).
-- "Notificaciones / no te pierdas ningún cambio" → no hay push.
+- "Notificaciones push / enterate con la app cerrada" → el push remoto es
+  opcional y necesita APNs/FCM configurados (`docs/NOTIFICATIONS.md`). Con la
+  app abierta sí hay avisos en vivo y el badge de solicitudes, pero la ficha
+  no debe prometer avisos con la app cerrada hasta que estén configurados.
 - "Compartir el cuadro por WhatsApp" → no existe el cuadro. La app comparte el **evento**
   (título, fecha, sede y link a la tienda), no un bracket ni resultados.
 - "Inscripción desde un link" → la inscripción es desde la app, no desde un link web.

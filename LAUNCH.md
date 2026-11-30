@@ -17,7 +17,7 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 |---|---|
 | App build | ✅ analyze clean, **234/234 tests**, `1.0.0+1` |
 | Application ID | ✅ `com.tande.app` (permanent — never change after publish) |
-| Git | ✅ 5 commits, secrets gitignored |
+| Git | ✅ secrets gitignored (`.release.env`, `google-services.json`, keystore) |
 | Upload keystore | ✅ `~/upload-keystore.jks` + `android/key.properties` |
 | Store AAB script | ✅ `scripts/build-release.sh` |
 | Store copy | ✅ `store/play-store.md` |
@@ -25,6 +25,7 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 | Monetization | ✅ built, **inert** until Play products exist — launch after first users (§7) |
 | Supabase anon key in `.release.env` | ✅ filled — real-backend release AAB built (62.1 MB) |
 | Migrations `0005` … `0015` applied | ✅ `delete_account` RPC live in prod (verified: 42501 anon) · `0014` verificada: anon lee 0 filas de `profiles` · `0015` verificada: anon no puede leer ni insertar en `analytics_events` |
+| Notificaciones | ✅ Realtime (falta aplicar `0016`); ⬜ push con la app cerrada = opcional (APNs/FCM) |
 | Observabilidad | ✅ crash reporting opt-in con Sentry (`SENTRY_DSN`) + eventos de producto en `analytics_events` |
 | Auth email links (confirm + reset) | ⬜ dashboard allow-list + templates + SMTP propio |
 | Social login (Google/Apple) | ⬜ providers sin configurar en Supabase |
@@ -45,7 +46,8 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       `0008_explore_indexes.sql`, `0009_currency.sql`,
       `0010_tournament_banners.sql`, `0011_contact_channels.sql`,
       `0012_delete_account.sql`, `0013_no_oversell.sql`,
-      `0014_profile_privacy.sql` and `0015_analytics_events.sql`** are
+      `0014_profile_privacy.sql`, `0015_analytics_events.sql` and
+      `0016_notifications.sql`** are
       applied in the Supabase
       dashboard. **`0014` cierra la lectura pública de `profiles`** —
       verificado en producción: anon lee 0 filas y el RPC de contactos
@@ -62,6 +64,12 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       confirm at the same instant. `0014` deja `profiles` como owner-only y
       expone sólo a organizadores con torneos en `public_profiles`. `0015`
       crea `analytics_events` (insert-only para authenticated, sin PII).
+       `0016` agrega `device_tokens`, `claim_device_token()`, Realtime para
+       `inscriptions` y el trigger de pg_net que llama a la Edge Function
+       `notify-inscription` (desplegarla con `--no-verify-jwt`; ver
+       `docs/NOTIFICATIONS.md`). Con sólo aplicar la migración ya funcionan
+       el toast en vivo y el badge; el push con la app cerrada queda inerte
+       hasta cargar los secretos de Vault, APNs y FCM.
 - [ ] **Auth email links land in the app** (dashboard, Authentication):
       URL Configuration → Redirect URLs must list
       `io.supabase.amateurtournaments://login-callback` (it should already
