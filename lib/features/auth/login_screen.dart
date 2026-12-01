@@ -245,66 +245,73 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        l10n.orContinueWith,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                // Google/Apple only when the providers are actually configured
+                // (or in the mock/demo build). A button that fails reads as a
+                // broken app; release builds default to email/password.
+                if (AppConstants.showOAuthButtons) ...[
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          l10n.orContinueWith,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _socialLoading != null
-                      ? null
-                      : () => _signInSocial(SocialProvider.google),
-                  icon: _socialLoading == SocialProvider.google
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.g_mobiledata, size: 28),
-                  label: Text(l10n.continueWith(SocialProvider.google.label)),
-                ),
-                const SizedBox(height: 8),
-                // Apple sign-in only exists on Apple platforms: on Android
-                // the OAuth round-trip needs a web flow we don't support,
-                // and a button that fails reads as a broken app. iOS keeps
-                // it because App Store guidelines require it next to Google.
-                if (defaultTargetPlatform == TargetPlatform.iOS)
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: _socialLoading != null
                         ? null
-                        : () => _signInSocial(SocialProvider.apple),
-                    icon: _socialLoading == SocialProvider.apple
+                        : () => _signInSocial(SocialProvider.google),
+                    icon: _socialLoading == SocialProvider.google
                         ? const SizedBox(
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.apple, size: 24),
-                    label: Text(l10n.continueWith(SocialProvider.apple.label)),
+                        : const Icon(Icons.g_mobiledata, size: 28),
+                    label: Text(l10n.continueWith(SocialProvider.google.label)),
                   ),
-                const SizedBox(height: 12),
-                // OAuth has no form of its own, so the acceptance for
-                // Google/Apple sign-ups rides here as fine print.
-                Center(
-                  child: TermsText(
-                    prefix: l10n.socialTermsPrefix,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  const SizedBox(height: 8),
+                  // Apple sign-in only exists on Apple platforms: on Android
+                  // the OAuth round-trip needs a web flow we don't support,
+                  // and a button that fails reads as a broken app. iOS keeps
+                  // it because App Store guidelines require it next to Google.
+                  if (defaultTargetPlatform == TargetPlatform.iOS)
+                    OutlinedButton.icon(
+                      onPressed: _socialLoading != null
+                          ? null
+                          : () => _signInSocial(SocialProvider.apple),
+                      icon: _socialLoading == SocialProvider.apple
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.apple, size: 24),
+                      label: Text(
+                        l10n.continueWith(SocialProvider.apple.label),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  // OAuth has no form of its own, so the acceptance for
+                  // Google/Apple sign-ups rides here as fine print.
+                  Center(
+                    child: TermsText(
+                      prefix: l10n.socialTermsPrefix,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
+                ],
                 TextButton(
                   // `go`, not `push`: refresh redirects re-match the base route.
                   // Carry `from` so signup + profile completion return to the

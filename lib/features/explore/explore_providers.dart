@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:tande/core/location/location_service.dart';
+import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/data/repositories/tournament_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -155,6 +156,11 @@ final exploreResultsProvider = FutureProvider<TournamentPage>((ref) async {
   final filters = ref.watch(exploreFiltersProvider);
   final location = ref.watch(userLocationProvider).valueOrNull;
   final page = ref.watch(explorePageProvider);
+  // Local UGC block list: blocked organizers' events never reach Explore.
+  // Awaited so a cold start doesn't flash their events before the list loads.
+  final blocked = (await ref.watch(
+    blockedOrganizersProvider.future,
+  )).map((organizer) => organizer.id).toSet();
 
   // Sport filter: an explicit selection, else the signed-in profile's
   // sports. The profile is awaited only while the default drives the query,
@@ -170,7 +176,7 @@ final exploreResultsProvider = FutureProvider<TournamentPage>((ref) async {
     }
   }
 
-  return ref
+  final result = await ref
       .watch(tournamentRepositoryProvider)
       .fetchTournaments(
         TournamentQuery(
@@ -185,4 +191,11 @@ final exploreResultsProvider = FutureProvider<TournamentPage>((ref) async {
           ),
         ),
       );
+  if (blocked.isEmpty) return result;
+  return TournamentPage(
+    result.items
+        .where((tournament) => !blocked.contains(tournament.ownerId))
+        .toList(),
+    hasMore: result.hasMore,
+  );
 });

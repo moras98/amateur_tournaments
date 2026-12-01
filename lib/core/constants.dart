@@ -40,6 +40,15 @@ abstract class AppConstants {
   static const oauthRedirectUrl =
       'io.supabase.amateurtournaments://login-callback';
 
+  /// Show the Google/Apple buttons. Release/store builds hide them unless the
+  /// providers are configured in Supabase and the build passes
+  /// `--dart-define=ENABLE_OAUTH=true`; a visible button whose provider
+  /// returns "provider is not enabled" reads as a broken app. Mock/demo
+  /// builds (no Supabase) keep them for the seeded social accounts.
+  static const oauthEnabled = bool.fromEnvironment('ENABLE_OAUTH');
+
+  static bool get showOAuthButtons => oauthEnabled || !hasSupabase;
+
   // --- Tande Pro (LAUNCH.md §7) ------------------------------------
 
   /// Play Console product ids (one subscription each, base plans on top).

@@ -4,11 +4,13 @@ import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/core/theme/app_gradients.dart';
 import 'package:tande/core/utils/format.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/organizer/organizer_providers.dart';
 import 'package:tande/features/pro/pro_providers.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:tande/l10n/labels.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -253,11 +255,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ],
                 // Tande Pro entry: visible to organizers while they don't
-                // hold the entitlement. Before Play has products the
-                // paywall shows the benefits and a "próximamente" note —
-                // informational, nothing is gated. Once products exist the
-                // same screen runs the store purchase.
-                if (profile.isOrganizer && !(pro.available && pro.isPro)) ...[
+                // hold the entitlement. Before the stores have products the
+                // paywall is informational ("próximamente"). On iOS that
+                // unfinished/coming-soon state is review risk (App Store
+                // 2.1), so the entry waits until products exist there; on
+                // Android it stays as the product's pitch.
+                if (profile.isOrganizer &&
+                    !(pro.available && pro.isPro) &&
+                    (pro.available ||
+                        defaultTargetPlatform != TargetPlatform.iOS)) ...[
                   const SizedBox(height: 16),
                   Card(
                     child: ListTile(
@@ -347,6 +353,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       label: l10n.accountDeletionPage,
                       onTap: () => _openLink(AppConstants.accountDeletionUrl),
                     ),
+                    if (ref
+                            .watch(blockedOrganizersProvider)
+                            .valueOrNull
+                            ?.isNotEmpty ??
+                        false)
+                      _LinkTile(
+                        icon: Icons.block_outlined,
+                        label: l10n.blockedOrganizers,
+                        onTap: () => context.push('/blocked-organizers'),
+                      ),
                     _LinkTile(
                       icon: Icons.support_agent_outlined,
                       label: l10n.contactSupport,

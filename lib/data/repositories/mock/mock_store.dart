@@ -33,6 +33,10 @@ class MockStore {
   late List<TournamentModel> tournaments;
   late List<InscriptionModel> inscriptions;
 
+  /// Reports written through the mock moderation repository (tests assert
+  /// on them; production writes to `public.reports` via migration 0018).
+  late List<MockReport> reports;
+
   /// Banner image bytes keyed by storage path (the mock's stand-in for
   /// the `tournament-banners` bucket; see [MockBannerStorage]).
   late Map<String, Uint8List> banners;
@@ -59,6 +63,7 @@ class MockStore {
     profiles = _seedProfiles();
     tournaments = _seedTournaments();
     inscriptions = _seedInscriptions();
+    reports = [];
     banners = _seedBanners();
     // Demo logins (see MockAuthRepository's doc). Social demo accounts are
     // included: their password is the provider flow itself, but keeping
@@ -384,4 +389,19 @@ List<InscriptionModel> _seedInscriptions() {
       confirmedAt: now.subtract(const Duration(days: 6)),
     ),
   ];
+}
+
+/// One row of the mock moderation queue (`MockStore.reports`).
+class MockReport {
+  const MockReport({
+    required this.tournamentId,
+    required this.reportedUserId,
+    required this.reason,
+    this.details = '',
+  });
+
+  final String tournamentId;
+  final String reportedUserId;
+  final String reason;
+  final String details;
 }

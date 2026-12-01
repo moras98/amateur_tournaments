@@ -6,6 +6,7 @@ import 'package:tande/data/auth/auth_repository.dart';
 import 'package:tande/data/auth/mock_auth_repository.dart';
 import 'package:tande/data/billing/billing_service.dart';
 import 'package:tande/data/billing/mock_billing_service.dart';
+import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/data/notifications/inscription_realtime.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/notifications/notification_providers.dart';
@@ -102,6 +103,20 @@ class FakeBannerPicker implements BannerPicker {
   Future<Uint8List?> pick() async => bytes;
 }
 
+/// In-memory block list for tests: the real store uses `shared_preferences`,
+/// which needs a platform channel. Each harness gets a fresh, empty list.
+class MemoryBlockedOrganizersStore implements BlockedOrganizersStore {
+  List<BlockedOrganizer> _blocked = const [];
+
+  @override
+  Future<List<BlockedOrganizer>> load() async => List.of(_blocked);
+
+  @override
+  Future<void> save(List<BlockedOrganizer> blocked) async {
+    _blocked = List.of(blocked);
+  }
+}
+
 /// The whole app under test, with deterministic overrides:
 /// - fake map tiles (no network)
 /// - mock auth (signed in unless [signedIn] is false)
@@ -147,6 +162,9 @@ Widget appHarness({
   return ProviderScope(
     overrides: [
       exploreViewProvider.overrideWith((ref) => initialView),
+      blockedOrganizersStoreProvider.overrideWithValue(
+        MemoryBlockedOrganizersStore(),
+      ),
       tileProviderProvider.overrideWithValue(FakeTileProvider()),
       // Raster basemap in tests: the vector layer would need network for
       // glyphs and tiles, and the fake provider already covers the raster
@@ -200,10 +218,7 @@ void mockUrlLauncher(WidgetTester tester) {
 /// The app follows the phone's locale, so tests pin the simulated device
 /// to Spanish — they assert the Spanish copy. A test can override this
 /// before `pumpWidget` to exercise another locale.
-void pinTestLocale(
-  WidgetTester tester, [
-  Locale locale = const Locale('es'),
-]) {
+void pinTestLocale(WidgetTester tester, [Locale locale = const Locale('es')]) {
   tester.binding.platformDispatcher
     ..localeTestValue = locale
     ..localesTestValue = [locale];

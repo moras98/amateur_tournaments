@@ -23,12 +23,13 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 | Store copy | ✅ `store/play-store.md` |
 | Legal docs | ✅ publicados en GitHub Pages: `/privacy-policy/` y `/terms-and-conditions/` (HTTP 200) |
 | Monetization | ✅ built, **inert** until Play products exist — launch after first users (§7) |
-| Supabase anon key in `.release.env` | ✅ filled — real-backend release AAB built (62.1 MB) |
-| Migrations `0005` … `0015` applied | ✅ `delete_account` RPC live in prod (verified: 42501 anon) · `0014` verificada: anon lee 0 filas de `profiles` · `0015` verificada: anon no puede leer ni insertar en `analytics_events` |
+| Supabase anon key in `.release.env` | ✅ filled — real-backend release AAB rebuilt (73.5 MB) |
+| Migrations `0005` … `0016` applied | ✅ `delete_account` RPC live in prod (verified: 42501 anon) · `0014` verificada: anon lee 0 filas de `profiles` · `0015` verificada: anon no puede leer ni insertar en `analytics_events` · ⬜ `0017_waitlist` y `0018_reports` pendientes |
 | Notificaciones | ✅ Realtime (migración `0016` aplicada desde el dashboard); ⬜ push con la app cerrada = opcional (APNs/FCM) |
+| UGC (reportar/bloquear) | ✅ "Reportar torneo" (migración `0018`) + bloqueo local del organizador; ⬜ aplicar `0018` en Supabase |
 | Observabilidad | ✅ crash reporting opt-in con Sentry (`SENTRY_DSN`) + eventos de producto en `analytics_events` |
 | Auth email links (confirm + reset) | ⬜ dashboard allow-list + templates + SMTP propio |
-| Social login (Google/Apple) | ⬜ providers sin configurar en Supabase |
+| Social login (Google/Apple) | ⬜ providers sin configurar en Supabase; en release los botones se ocultan hasta `ENABLE_OAUTH=true` |
 | Play Console account | ⬜ |
 | Closed test (14 days) | ⬜ |
 
@@ -46,8 +47,9 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       `0008_explore_indexes.sql`, `0009_currency.sql`,
       `0010_tournament_banners.sql`, `0011_contact_channels.sql`,
       `0012_delete_account.sql`, `0013_no_oversell.sql`,
-      `0014_profile_privacy.sql`, `0015_analytics_events.sql` and
-      `0016_notifications.sql`** are
+      `0014_profile_privacy.sql`, `0015_analytics_events.sql`,
+      `0016_notifications.sql`, `0017_waitlist.sql` y
+      `0018_reports.sql`** are
       applied in the Supabase
       dashboard. **`0014` cierra la lectura pública de `profiles`** —
       verificado en producción: anon lee 0 filas y el RPC de contactos
@@ -69,7 +71,10 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
        `notify-inscription` (desplegarla con `--no-verify-jwt`; ver
        `docs/NOTIFICATIONS.md`). Con sólo aplicar la migración ya funcionan
        el toast en vivo y el badge; el push con la app cerrada queda inerte
-       hasta cargar los secretos de Vault, APNs y FCM.
+       hasta cargar los secretos de Vault, APNs y FCM. `0018` crea `reports`
+       (denuncias de torneos, insert-only para authenticated; la cola se
+       revisa con service role). Sin esa migración "Reportar torneo" falla;
+       el bloqueo de organizadores es local y funciona igual.
 - [ ] **Auth email links land in the app** (dashboard, Authentication):
       URL Configuration → Redirect URLs must list
       `io.supabase.amateurtournaments://login-callback` (it should already
@@ -101,6 +106,11 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       Paste the Services ID, Team ID, Key ID and private key into
       Authentication → Providers → Apple. Rotate the client secret every
       6 months (calendar reminder) — the OAuth flow fails when it expires.
+- [ ] **Enable the social buttons in the release**: they are hidden by
+      default (`ENABLE_OAUTH=false`) so the store build never shows a login
+      that returns "provider is not enabled". Once Google (and Apple, if iOS)
+      actually work in Supabase, set `ENABLE_OAUTH=true` in `.release.env`
+      and rebuild.
 - [ ] **Real-backend smoke test on your phone**: install a release build with
       the Supabase defines, then sign up → create tournament → request
       inscription → share to WhatsApp → see it appear. Mock tests prove
@@ -173,10 +183,11 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       18+ (sign-up rejects under-age birth dates), so Play's target audience,
       content rating and Data safety answers must match. Do not include
       13–17 in the target audience.
-- [ ] **Graphics**:
-      - Feature graphic 1024×500 (fondo blanco, cresta verde `#1B8A5A` /
-        `#2FB56A` + wordmark, "Tu torneo empieza acá")
-      - ≥ 2 phone screenshots (emulator or the YAL L21): mapa en Explore,
+- [x] **Graphics**:
+      - Feature graphic 1024×500 — `store/play-feature-graphic-1024x500.png`
+        (degradado de marca + marca blanca + wordmark + tagline). Regenerable
+        con `python3 scripts/generate_store_assets.py`.
+      - ⬜ ≥ 2 phone screenshots (emulator or the YAL L21): mapa en Explore,
         lista filtrada, detalle del torneo, inscripción — UI en **es**
 - [ ] **Copy** from `store/play-store.md`: título (26), descripción corta (77),
       descripción larga, keywords de App Store. Ya está reescrita para decir sólo

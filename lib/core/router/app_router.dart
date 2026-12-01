@@ -8,6 +8,7 @@ import 'package:tande/features/auth/reset_password_screen.dart';
 import 'package:tande/features/auth/signup_screen.dart';
 import 'package:tande/features/explore/explore_screen.dart';
 import 'package:tande/features/inscriptions/my_inscriptions_screen.dart';
+import 'package:tande/features/moderation/blocked_organizers_screen.dart';
 import 'package:tande/features/organizer/event_form_screen.dart';
 import 'package:tande/features/organizer/event_requests_screen.dart';
 import 'package:tande/features/organizer/organizer_providers.dart';
@@ -225,6 +226,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/pro',
         pageBuilder: (context, state) =>
             _pushPage(state, const PaywallScreen()),
+      ),
+      GoRoute(
+        path: '/blocked-organizers',
+        pageBuilder: (context, state) =>
+            _pushPage(state, const BlockedOrganizersScreen()),
       ),
     ],
   );

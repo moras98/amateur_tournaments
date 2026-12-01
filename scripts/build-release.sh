@@ -59,6 +59,7 @@ fi
   --dart-define=APP_RELEASE="$APP_VERSION" \
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
   --dart-define=SENTRY_ENVIRONMENT="${SENTRY_ENVIRONMENT:-production}" \
+  --dart-define=ENABLE_OAUTH="${ENABLE_OAUTH:-false}" \
   --dart-define=TILE_PROVIDER="$TILE_PROVIDER" \
   --dart-define=THUNDERFOREST_KEY="${THUNDERFOREST_KEY:-}" \
   --dart-define=GEOCODER_URL="${GEOCODER_URL:-https://nominatim.openstreetmap.org/reverse}" \

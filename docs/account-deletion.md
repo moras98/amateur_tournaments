@@ -35,6 +35,7 @@ días.
 - Tus solicitudes e inscripciones a torneos.
 - El identificador de notificaciones (APNs/FCM) de tus dispositivos.
 - Los eventos de uso asociados a tu identificador de usuario.
+- Los reportes de torneos que hayas enviado.
 
 Las inscripciones de torneos de otras personas pueden conservarse sin tus datos
 personales cuando hace falta para la integridad del evento (por ejemplo, el
@@ -69,7 +70,8 @@ within 10 business days and delete the account within 30 days.
 **What is deleted:** your profile (name, username, email, birth date, gender,
 phone, contact channels, sports, profile photo), the tournaments you created
 and their banner images, your sign-up requests and inscriptions, your push
-notification token, and the product events tied to your user identifier.
+notification token, the product events tied to your user identifier, and the
+tournament reports you filed.
 Sign-ups to other people's tournaments may be kept without your personal data
 when needed for the integrity of the event. Messages you already sent through
 WhatsApp, Instagram, Telegram or email are outside Tande. Database backups

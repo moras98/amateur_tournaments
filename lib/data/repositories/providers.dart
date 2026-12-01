@@ -9,10 +9,13 @@ import 'package:tande/data/billing/play_billing_service.dart';
 import 'package:tande/data/notifications/push_service.dart';
 import 'package:tande/data/repositories/inscription_repository.dart';
 import 'package:tande/data/repositories/mock/mock_inscription_repository.dart';
+import 'package:tande/data/repositories/mock/mock_moderation_repository.dart';
 import 'package:tande/data/repositories/mock/mock_profile_repository.dart';
 import 'package:tande/data/repositories/mock/mock_tournament_repository.dart';
+import 'package:tande/data/repositories/moderation_repository.dart';
 import 'package:tande/data/repositories/profile_repository.dart';
 import 'package:tande/data/repositories/supabase/supabase_inscription_repository.dart';
+import 'package:tande/data/repositories/supabase/supabase_moderation_repository.dart';
 import 'package:tande/data/repositories/supabase/supabase_profile_repository.dart';
 import 'package:tande/data/repositories/supabase/supabase_tournament_repository.dart';
 import 'package:tande/data/repositories/tournament_repository.dart';
@@ -45,6 +48,15 @@ final inscriptionRepositoryProvider = Provider<InscriptionRepository>((ref) {
     return SupabaseInscriptionRepository(Supabase.instance.client);
   }
   return MockInscriptionRepository();
+});
+
+/// UGC reporting (App Store 1.2 / Play UGC policy). Blocking an organizer is
+/// local and lives in `lib/data/moderation/blocked_organizers.dart`.
+final moderationRepositoryProvider = Provider<ModerationRepository>((ref) {
+  if (AppConstants.hasSupabase) {
+    return SupabaseModerationRepository(Supabase.instance.client);
+  }
+  return MockModerationRepository();
 });
 
 /// Optional tournament banners: Supabase Storage (public bucket) on real

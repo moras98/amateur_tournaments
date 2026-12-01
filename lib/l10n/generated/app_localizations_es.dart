@@ -412,6 +412,88 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contactSupport => 'Escribinos';
 
   @override
+  String get reportEvent => 'Reportar torneo';
+
+  @override
+  String get reportEventTitle => '¿Por qué reportás este torneo?';
+
+  @override
+  String get reportEventBody =>
+      'El organizador no ve quién reportó. Revisamos el aviso y tomamos medidas si corresponde.';
+
+  @override
+  String get reportReasonSpam => 'Spam o publicidad';
+
+  @override
+  String get reportReasonScam => 'Estafa o cobro indebido';
+
+  @override
+  String get reportReasonOffensive => 'Contenido ofensivo';
+
+  @override
+  String get reportReasonWrongInfo => 'Información falsa o engañosa';
+
+  @override
+  String get reportReasonOther => 'Otro motivo';
+
+  @override
+  String get reportDetailsLabel => 'Contanos un poco más (opcional)';
+
+  @override
+  String get reportSubmit => 'Enviar reporte';
+
+  @override
+  String get reportSent => 'Recibimos tu reporte. Gracias por avisar.';
+
+  @override
+  String reportFailed(Object error) {
+    return 'No pudimos enviar el reporte: $error';
+  }
+
+  @override
+  String get reportRequiresSignIn => 'Iniciá sesión para reportar un torneo.';
+
+  @override
+  String get blockOrganizer => 'Bloquear organizador';
+
+  @override
+  String blockOrganizerTitle(Object name) {
+    return '¿Bloquear a $name?';
+  }
+
+  @override
+  String get blockOrganizerBody =>
+      'Sus torneos dejan de aparecer en Explorar. Podés desbloquearlo cuando quieras desde tu perfil.';
+
+  @override
+  String get blockOrganizerConfirm => 'Bloquear';
+
+  @override
+  String blockOrganizerDone(Object name) {
+    return 'Bloqueaste a $name.';
+  }
+
+  @override
+  String get blockedOrganizers => 'Organizadores bloqueados';
+
+  @override
+  String get blockedOrganizersHint => 'Sus torneos no aparecen en Explorar.';
+
+  @override
+  String get blockedOrganizersEmpty => 'No bloqueaste a ningún organizador.';
+
+  @override
+  String get unblockOrganizer => 'Desbloquear';
+
+  @override
+  String unblockedOrganizer(Object name) {
+    return 'Desbloqueaste a $name.';
+  }
+
+  @override
+  String get organizerFallback => 'este organizador';
+
+  @override
   String get accountCreatedConfirmEmail =>
       'Cuenta creada. Revisá tu email para confirmarla y luego iniciá sesión.';
 

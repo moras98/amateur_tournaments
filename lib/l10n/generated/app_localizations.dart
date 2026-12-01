@@ -860,6 +860,150 @@ abstract class AppLocalizations {
   /// **'Escribinos'**
   String get contactSupport;
 
+  /// No description provided for @reportEvent.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar torneo'**
+  String get reportEvent;
+
+  /// No description provided for @reportEventTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué reportás este torneo?'**
+  String get reportEventTitle;
+
+  /// No description provided for @reportEventBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El organizador no ve quién reportó. Revisamos el aviso y tomamos medidas si corresponde.'**
+  String get reportEventBody;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In es, this message translates to:
+  /// **'Spam o publicidad'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonScam.
+  ///
+  /// In es, this message translates to:
+  /// **'Estafa o cobro indebido'**
+  String get reportReasonScam;
+
+  /// No description provided for @reportReasonOffensive.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido ofensivo'**
+  String get reportReasonOffensive;
+
+  /// No description provided for @reportReasonWrongInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Información falsa o engañosa'**
+  String get reportReasonWrongInfo;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportDetailsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contanos un poco más (opcional)'**
+  String get reportDetailsLabel;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reporte'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibimos tu reporte. Gracias por avisar.'**
+  String get reportSent;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos enviar el reporte: {error}'**
+  String reportFailed(Object error);
+
+  /// No description provided for @reportRequiresSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciá sesión para reportar un torneo.'**
+  String get reportRequiresSignIn;
+
+  /// No description provided for @blockOrganizer.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear organizador'**
+  String get blockOrganizer;
+
+  /// No description provided for @blockOrganizerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Bloquear a {name}?'**
+  String blockOrganizerTitle(Object name);
+
+  /// No description provided for @blockOrganizerBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus torneos dejan de aparecer en Explorar. Podés desbloquearlo cuando quieras desde tu perfil.'**
+  String get blockOrganizerBody;
+
+  /// No description provided for @blockOrganizerConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get blockOrganizerConfirm;
+
+  /// No description provided for @blockOrganizerDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueaste a {name}.'**
+  String blockOrganizerDone(Object name);
+
+  /// No description provided for @blockedOrganizers.
+  ///
+  /// In es, this message translates to:
+  /// **'Organizadores bloqueados'**
+  String get blockedOrganizers;
+
+  /// No description provided for @blockedOrganizersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus torneos no aparecen en Explorar.'**
+  String get blockedOrganizersHint;
+
+  /// No description provided for @blockedOrganizersEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No bloqueaste a ningún organizador.'**
+  String get blockedOrganizersEmpty;
+
+  /// No description provided for @unblockOrganizer.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get unblockOrganizer;
+
+  /// No description provided for @unblockedOrganizer.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueaste a {name}.'**
+  String unblockedOrganizer(Object name);
+
+  /// No description provided for @organizerFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'este organizador'**
+  String get organizerFallback;
+
   /// No description provided for @accountCreatedConfirmEmail.
   ///
   /// In es, this message translates to:

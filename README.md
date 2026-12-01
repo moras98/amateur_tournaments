@@ -124,6 +124,10 @@ Run the migrations in order (Supabase SQL editor, or `supabase db push`):
     status and automatic promotion when a confirmed spot is freed. (This file
     used to be numbered `0007_waitlist.sql`, which collided with
     `0007_signup_metadata.sql`; renumbering keeps `supabase db push` happy.)
+18. `supabase/migrations/0018_reports.sql` — the `reports` table for UGC
+    moderation (report a tournament/organizer). Insert-only for authenticated
+    users; the moderation queue is reviewed with service role. Blocking an
+    organizer is local to the device and needs no table.
 
 All are idempotent (`if not exists` / `drop policy if exists`) — safe to
 re-run. Tournament locations are plain `latitude`/`longitude` columns; **no

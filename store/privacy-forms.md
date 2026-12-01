@@ -43,6 +43,7 @@ Contact: **a.morascastro@gmail.com**
 | Precise location | Yes | Yes — OpenStreetMap (reverse geocoding) | Yes | App functionality | Same as above. |
 | Photos | Yes | No | Yes | App functionality | Tournament banner uploaded by the organizer; profile photo comes from Google/Apple. |
 | User-generated content (tournaments, inscriptions) | Yes | No | No | App functionality | Events, venues, team names and sign-up requests. |
+| Reports (UGC moderation) | Yes | No | Yes | App functionality, Safety | Reporter user id, reported tournament/organizer, reason and optional note; reviewed internally, never public. |
 | App interactions (product events) | Yes | No | No | Analytics | Event name + non-sensitive properties (sport, format, spots); no names, phones, emails or event text. |
 | Device or other IDs | Yes | No | Yes | App functionality | APNs/FCM push token, only if notifications are accepted; deleted on sign-out/account deletion. |
 | Crash logs / diagnostics | **No in this build** | No | — | — | Sentry is disabled while `SENTRY_DSN` is empty. If you add a DSN, declare **Crash logs** and **Diagnostics** with the *Diagnostics* purpose. |
@@ -63,7 +64,9 @@ Not shared for advertising. No data broker. No sale.
 - In-app: **Profile → Delete account** (two confirmations).
 - Web: account-deletion URL above.
 - Deleted immediately: profile, tournaments, banners, inscriptions, push
-  tokens, analytics rows tied to the user id.
+  tokens, analytics rows tied to the user id, and moderation reports filed by
+  the user (the cascade removes them). A small local block list lives only on
+  the device and disappears on uninstall.
 - Backups rotate out within 30 days.
 
 ---

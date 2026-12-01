@@ -46,6 +46,14 @@ jugadores pueden escribirle.
 
 - Torneos, sedes, inscripciones y mensajes que publicás.
 
+**Denuncias y moderación:**
+
+- Si reportás un torneo, guardamos tu identificador de usuario, el torneo
+  reportado, el motivo y el detalle opcional. Lo usamos sólo para revisar la
+  denuncia y tomar medidas; el organizador no ve quién reportó.
+- La lista de organizadores que bloqueás se guarda sólo en tu dispositivo y
+  no se envía a nuestros servidores.
+
 **Compras dentro de la app** (sólo si Tande Pro está disponible):
 
 - La suscripción Tande Pro se procesa a través de Google Play o App Store.

@@ -11,9 +11,11 @@ import 'package:tande/models/contact_channel.dart';
 import 'package:tande/core/utils/format.dart';
 import 'package:tande/core/widgets/tournament_banner.dart';
 import 'package:tande/data/auth/auth_repository.dart';
+import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/explore/explore_providers.dart';
 import 'package:tande/features/inscriptions/inscriptions_providers.dart';
+import 'package:tande/features/moderation/report_dialog.dart';
 import 'package:tande/features/organizer/organizer_providers.dart';
 import 'package:tande/features/tournament/tournament_providers.dart';
 import 'package:tande/features/tournament/widgets/team_name_dialog.dart';
@@ -28,6 +30,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+
+/// Extra actions in the event app bar (overflow menu).
+enum _EventMenuAction { report, block }
 
 /// Full event information, spots-left progress, organizer contact and the
 /// registration action (pending → organizer confirms off-app via WhatsApp).
@@ -281,6 +286,82 @@ class _TournamentDetailScreenState
     }
   }
 
+  /// Reports the tournament through `public.reports` (migration 0018).
+  Future<void> _report(TournamentModel tournament) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (ref.read(authStateProvider) == null) {
+      showTandeToast(context, l10n.reportRequiresSignIn, kind: ToastKind.info);
+      return;
+    }
+    final result = await showReportDialog(context);
+    if (result == null || !mounted) return;
+    try {
+      await ref
+          .read(moderationRepositoryProvider)
+          .reportTournament(
+            tournamentId: tournament.id,
+            reportedUserId: tournament.ownerId,
+            reason: result.reason,
+            details: result.details,
+          );
+      if (!mounted) return;
+      showTandeToast(context, l10n.reportSent, kind: ToastKind.success);
+    } catch (error) {
+      if (!mounted) return;
+      showTandeToast(
+        context,
+        l10n.reportFailed('$error'),
+        kind: ToastKind.error,
+      );
+    }
+  }
+
+  /// Hides every event from this organizer on this device (local block list;
+  /// App Store 1.2 / Play UGC). The organizer is not notified.
+  Future<void> _blockOrganizer({
+    required TournamentModel tournament,
+    UserModel? organizer,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final name = _organizerName(organizer, l10n);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.blockOrganizerTitle(name)),
+        content: Text(l10n.blockOrganizerBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.blockOrganizerConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref
+        .read(blockedOrganizersProvider.notifier)
+        .block(BlockedOrganizer(id: tournament.ownerId, name: name));
+    if (!mounted) return;
+    showTandeToast(
+      context,
+      l10n.blockOrganizerDone(name),
+      kind: ToastKind.success,
+    );
+    if (context.canPop()) context.pop();
+  }
+
+  String _organizerName(UserModel? organizer, AppLocalizations l10n) {
+    if (organizer == null) return l10n.organizerFallback;
+    final name = organizer.fullName.isNotEmpty
+        ? organizer.fullName
+        : organizer.username;
+    return name.isEmpty ? l10n.organizerFallback : name;
+  }
+
   String _registrationMessage(TournamentModel tournament, UserModel? player) {
     final name = player?.fullName.isNotEmpty == true
         ? player!.fullName
@@ -295,6 +376,7 @@ class _TournamentDetailScreenState
     final l10n = AppLocalizations.of(context)!;
     final tournamentAsync = ref.watch(tournamentProvider(widget.tournamentId));
     final tournament = tournamentAsync.valueOrNull;
+    final currentUserId = ref.watch(authStateProvider)?.userId;
 
     return Scaffold(
       // Share sits in the app bar: sending an event to the team's group
@@ -302,12 +384,49 @@ class _TournamentDetailScreenState
       // chat already has the problem the app solves.
       appBar: AppBar(
         actions: [
-          if (tournament != null)
+          if (tournament != null) ...[
             IconButton(
               onPressed: () => _share(tournament),
               tooltip: l10n.shareEvent,
               icon: const Icon(Icons.share_outlined),
             ),
+            // Report / block are UGC moderation (App Store 1.2, Play UGC).
+            // Hidden on your own events: you can't report or block yourself.
+            if (tournament.ownerId != currentUserId)
+              PopupMenuButton<_EventMenuAction>(
+                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                onSelected: (action) {
+                  final organizer = ref
+                      .read(organizerProvider(tournament.ownerId))
+                      .valueOrNull;
+                  switch (action) {
+                    case _EventMenuAction.report:
+                      _report(tournament);
+                    case _EventMenuAction.block:
+                      _blockOrganizer(
+                        tournament: tournament,
+                        organizer: organizer,
+                      );
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: _EventMenuAction.report,
+                    child: _MenuRow(
+                      icon: Icons.flag_outlined,
+                      label: l10n.reportEvent,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _EventMenuAction.block,
+                    child: _MenuRow(
+                      icon: Icons.block_outlined,
+                      label: l10n.blockOrganizer,
+                    ),
+                  ),
+                ],
+              ),
+          ],
         ],
       ),
       body: tournamentAsync.when(
@@ -938,9 +1057,7 @@ class _TournamentHero extends StatelessWidget {
                       radius: 0,
                     )
                   : const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: AppGradients.brand,
-                      ),
+                      decoration: BoxDecoration(gradient: AppGradients.brand),
                     ),
             ),
             if (!hasBanner)
@@ -1109,6 +1226,26 @@ class _HeroStat extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Icon + label row used by the event's overflow menu.
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: 12),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],
     );
   }

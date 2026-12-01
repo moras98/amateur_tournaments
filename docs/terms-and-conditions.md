@@ -70,6 +70,11 @@ organizadores; publicar torneos falsos; intentar acceder a cuentas ajenas;
 extraer datos de la app de forma masiva; ni usar la marca Tande para
 actividades no autorizadas.
 
+Podés **reportar** un torneo desde el detalle del evento y **bloquear** a un
+organizador para que sus torneos no aparezcan en tu Explorar. Revisamos los
+reportes y podemos quitar contenido o suspender cuentas que incumplan estas
+reglas.
+
 ## 7. Propiedad intelectual
 
 La app, su marca (nombre, ícono, identidad visual) y su código son propiedad
