@@ -1,3 +1,4 @@
+import 'package:tande/core/constants.dart';
 import 'package:tande/core/sports.dart';
 import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/core/theme/app_gradients.dart';
@@ -11,6 +12,7 @@ import 'package:tande/l10n/labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Signed-in user's profile: data, organizer badge, edit, sign out and
 /// account deletion.
@@ -26,6 +28,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// dialogs are modal, but the gap between them (and the banner cleanup)
   /// is not — a second tap must not stack a second flow.
   bool _deleting = false;
+
+  /// Opens a legal/support link in the system browser or mail app.
+  Future<void> _openLink(String url) async {
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) {
+      showTandeToast(
+        context,
+        AppLocalizations.of(context)!.contactOpenFailed,
+        kind: ToastKind.error,
+      );
+    }
+  }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     // Reversible, but still an exit: error-tinted confirm (design.md §7)
@@ -307,6 +324,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                // Legal + support: the privacy policy, terms and the public
+                // account-deletion page stay reachable even when the
+                // registration screen is long gone, and "Escribinos" gives
+                // reviewers/users a published support contact (App Store 1.2).
+                _Section(
+                  title: l10n.legalAndHelp,
+                  children: [
+                    _LinkTile(
+                      icon: Icons.privacy_tip_outlined,
+                      label: l10n.privacyPolicy,
+                      onTap: () => _openLink(AppConstants.privacyUrl),
+                    ),
+                    _LinkTile(
+                      icon: Icons.description_outlined,
+                      label: l10n.termsAndConditions,
+                      onTap: () => _openLink(AppConstants.termsUrl),
+                    ),
+                    _LinkTile(
+                      icon: Icons.manage_accounts_outlined,
+                      label: l10n.accountDeletionPage,
+                      onTap: () => _openLink(AppConstants.accountDeletionUrl),
+                    ),
+                    _LinkTile(
+                      icon: Icons.support_agent_outlined,
+                      label: l10n.contactSupport,
+                      onTap: () =>
+                          _openLink('mailto:${AppConstants.supportEmail}'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 24),
                 OutlinedButton.icon(
                   onPressed: () => context.push('/complete-profile'),
@@ -362,6 +410,29 @@ class _Section extends StatelessWidget {
         ),
         Card(child: Column(children: children)),
       ],
+    );
+  }
+}
+
+/// Tappable legal/support row (opens the browser or mail app).
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      trailing: const Icon(Icons.open_in_new, size: 18),
+      onTap: onTap,
     );
   }
 }

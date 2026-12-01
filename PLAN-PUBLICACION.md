@@ -131,7 +131,7 @@ trabajo y desbloquea todo lo demás.
 | A6 | Test cerrado 12 testers × 14 días (cuenta personal) | ⬜ | **Sí** (reloj de 14 días) |
 | A7 | AAB firmado con la upload key | ✅ script listo | No |
 | A8 | Gráficos: feature 1024×500 + ≥2 capturas en es | ⬜ | **Sí** |
-| A9 | Content rating (IARC) y público 13+ | ⬜ | **Sí** |
+| A9 | Content rating (IARC) y público 18+ (la app y los legales exigen 18+) | ⬜ | **Sí** |
 | A10 | Acceso para revisores (cuenta demo con torneo) | ⬜ | **Sí** |
 | A11 | Email de confirmación de Supabase: **2/hora en Free** | ❌ | **Sí** en la práctica |
 | A12 | Cuenta Supabase con backups (Free no tiene) | ❌ | Riesgo alto |
@@ -151,7 +151,7 @@ trabajo y desbloquea todo lo demás.
 | I9 | `NSLocationWhenInUseUsageDescription` en español (hoy sólo inglés) | ⚠️ | No |
 | I10 | Pipeline de build macOS (no tenés Mac → Codemagic) | ❌ | **Sí** |
 | I11 | Un iPhone físico para QA/TestFlight | ❓ | **Sí** |
-| I12 | App Store Connect: registro de la app, categoría, age rating 13+, capturas 6.7"/6.1"/iPad | ⬜ | **Sí** |
+| I12 | App Store Connect: registro de la app, categoría, age rating 18+, capturas 6.7"/6.1"/iPad | ⬜ | **Sí** |
 | I13 | Productos `tande_pro_monthly` / `tande_pro_yearly` en App Store Connect | ⬜ | Sólo si Pro se lanza |
 | I14 | Guideline 4.2 (minimum functionality) | ✅ app con backend real y UGC | No |
 
@@ -1077,7 +1077,7 @@ Implementado en este repo, con tests y verificado contra Postgres real.
 |---|---|---|---|
 | **Duplicar torneo** | `EventFormScreen(duplicateOfId:)`, ruta `/organize/duplicate/:id`, ítem en el menú ⋮ del evento | Abre el alta pre-cargada con el mismo torneo, fechas +7 días y sin banner; el organizador ajusta y publica | Pro |
 | **Exportar inscripciones a CSV** | `lib/core/utils/csv_export.dart`, botón en el AppBar del evento | Genera el CSV (UTF-8 con BOM, CRLF, RFC 4180) y abre la hoja de compartir: WhatsApp, Drive, mail, Excel | Pro |
-| **Lista de espera automática** | `InscriptionStatus.waitlisted`, `create(waitlist: true)`, `supabase/migrations/0007_waitlist.sql` | Con el torneo lleno el jugador se anota en la espera; cuando un cupo confirmado se libera, el más antiguo se promueve solo | **Libre** |
+| **Lista de espera automática** | `InscriptionStatus.waitlisted`, `create(waitlist: true)`, `supabase/migrations/0017_waitlist.sql` | Con el torneo lleno el jugador se anota en la espera; cuando un cupo confirmado se libera, el más antiguo se promueve solo | **Libre** |
 
 Por qué la lista de espera no es Pro: el entitlement vive en el cliente (`isPro` desde Play), así
 que no se puede gatear por el plan **del organizador** desde el teléfono del jugador. Gatearla en

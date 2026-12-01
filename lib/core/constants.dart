@@ -78,6 +78,14 @@ abstract class AppConstants {
   static const termsUrl = '$legalBaseUrl/terms-and-conditions/';
   static const privacyUrl = '$legalBaseUrl/privacy-policy/';
 
+  /// Web resource Play requires for account-deletion requests, in addition to
+  /// the in-app Perfil → Eliminar cuenta flow (migration 0012).
+  static const accountDeletionUrl = '$legalBaseUrl/account-deletion/';
+
+  /// Public contact for support and privacy requests (also on the legal
+  /// pages and in the store listing).
+  static const supportEmail = 'a.morascastro@gmail.com';
+
   // --- Share sheet (§4.10-c: el loop de crecimiento del producto) ---------
 
   /// Play listing — stable from the first upload: the package name never

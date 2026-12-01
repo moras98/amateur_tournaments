@@ -7,6 +7,7 @@ permalink: /
 
 - [Política de privacidad]({{ '/privacy-policy/' | relative_url }})
 - [Términos y condiciones]({{ '/terms-and-conditions/' | relative_url }})
+- [Eliminar tu cuenta]({{ '/account-deletion/' | relative_url }})
 
 Consultas: **a.morascastro@gmail.com**
 

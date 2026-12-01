@@ -842,6 +842,24 @@ abstract class AppLocalizations {
   /// **'Política de privacidad'**
   String get privacyPolicy;
 
+  /// No description provided for @legalAndHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Legal y ayuda'**
+  String get legalAndHelp;
+
+  /// No description provided for @accountDeletionPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo eliminar tu cuenta'**
+  String get accountDeletionPage;
+
+  /// No description provided for @contactSupport.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribinos'**
+  String get contactSupport;
+
   /// No description provided for @accountCreatedConfirmEmail.
   ///
   /// In es, this message translates to:

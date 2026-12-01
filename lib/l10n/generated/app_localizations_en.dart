@@ -397,6 +397,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
+  String get legalAndHelp => 'Legal & help';
+
+  @override
+  String get accountDeletionPage => 'How to delete your account';
+
+  @override
+  String get contactSupport => 'Contact us';
+
+  @override
   String get accountCreatedConfirmEmail =>
       'Account created. Check your email to confirm it, then sign in.';
 

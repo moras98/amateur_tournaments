@@ -120,6 +120,10 @@ Run the migrations in order (Supabase SQL editor, or `supabase db push`):
 16. `supabase/migrations/0016_notifications.sql` — `device_tokens` + RLS,
     `claim_device_token()`, Realtime for `inscriptions`, and the pg_net
     trigger that calls the `notify-inscription` Edge Function.
+17. `supabase/migrations/0017_waitlist.sql` — the `waitlisted` inscription
+    status and automatic promotion when a confirmed spot is freed. (This file
+    used to be numbered `0007_waitlist.sql`, which collided with
+    `0007_signup_metadata.sql`; renumbering keeps `supabase db push` happy.)
 
 All are idempotent (`if not exists` / `drop policy if exists`) — safe to
 re-run. Tournament locations are plain `latitude`/`longitude` columns; **no

@@ -37,7 +37,13 @@ if [[ ! -f android/key.properties ]]; then
   exit 1
 fi
 
-FLUTTER=/home/agustin/snap/flutter/common/flutter/bin/flutter
+# Resolve Flutter from PATH so the script also runs on CI or another machine.
+# Override with FLUTTER=/path/to/flutter when needed.
+FLUTTER="${FLUTTER:-$(command -v flutter || true)}"
+if [[ -z "$FLUTTER" ]]; then
+  echo "error: flutter not found in PATH (set FLUTTER=/path/to/flutter)." >&2
+  exit 1
+fi
 
 APP_VERSION=$(awk '/^version:/ {print $2; exit}' pubspec.yaml)
 

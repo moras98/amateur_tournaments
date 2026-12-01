@@ -403,6 +403,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get privacyPolicy => 'Política de privacidad';
 
   @override
+  String get legalAndHelp => 'Legal y ayuda';
+
+  @override
+  String get accountDeletionPage => 'Cómo eliminar tu cuenta';
+
+  @override
+  String get contactSupport => 'Escribinos';
+
+  @override
   String get accountCreatedConfirmEmail =>
       'Cuenta creada. Revisá tu email para confirmarla y luego iniciá sesión.';
 

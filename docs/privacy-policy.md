@@ -5,7 +5,7 @@ permalink: /privacy-policy/
 
 # Política de Privacidad — Tande
 
-**Última actualización:** 29 de noviembre de 2026
+**Última actualización:** 1 de diciembre de 2026
 
 Tande ("la app") es una aplicación para crear, organizar e inscribirse a
 torneos amateur. Esta política explica qué datos personales recopilamos, para
@@ -108,7 +108,8 @@ terceros y no los compartimos salvo con los proveedores de abajo.
 
 Conservamos tus datos mientras tu cuenta esté activa. Podés eliminar tu cuenta
 desde la app, en Perfil → Eliminar cuenta, o pedir la eliminación escribiendo
-al correo de contacto. La cuenta y sus datos se eliminan o anonimizan en un
+al correo de contacto. Las instrucciones también están publicadas en
+[Eliminar tu cuenta]({{ '/account-deletion/' | relative_url }}). La cuenta y sus datos se eliminan o anonimizan en un
 plazo máximo de 30 días (las inscripciones de torneos de otras personas pueden
 conservarse para la integridad del evento). El identificador de notificaciones
 se borra al cerrar sesión y, con la cuenta, en el mismo plazo.

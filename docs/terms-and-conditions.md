@@ -5,7 +5,7 @@ permalink: /terms-and-conditions/
 
 # Términos y condiciones — Tande
 
-**Última actualización:** 5 de noviembre de 2026
+**Última actualización:** 1 de diciembre de 2026
 
 Estos Términos y condiciones ("Términos") regulan el uso de la aplicación
 Tande ("la app"), operada por a.morascastro@gmail.com. Al crear una cuenta
@@ -34,7 +34,8 @@ torneo.
   canales de contacto y deportes) deben ser verdaderos y tuyos. Podés usar un
   nombre de usuario que no revele tu identidad real.
 - Podés eliminar tu cuenta en cualquier momento desde Perfil → Eliminar
-  cuenta, o escribiendo al correo de contacto.
+  cuenta, o escribiendo al correo de contacto. Las instrucciones también están
+  en [Eliminar tu cuenta]({{ '/account-deletion/' | relative_url }}).
 - Está prohibido crear cuentas automatizadas o suplantar a otra persona.
 
 ## 3. Edad

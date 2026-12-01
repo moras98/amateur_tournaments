@@ -122,42 +122,57 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
 ```
 
 - [ ] `.release.env` filled (never commit it — it's gitignored)
-- [ ] Script finishes and signer shows `CN=Tande, OU=Tande, O=Tande, L=Montevideo, C=UY`
+- [ ] Script finishes and signer shows the upload certificate. The current
+      certificate is `CN=Bracket` (the app's old working name); the CN is
+      cosmetic and does not affect Play. Do **not** regenerate the key just to
+      change it — back it up instead.
 - [ ] Re-run the on-device smoke test with **this exact AAB's** build
 
-> The AAB already in `build/` was built with a placeholder key for pipeline
-> verification — **do not upload it**. Always produce the store build with the
-> script.
+> Always rebuild with the script after any change and verify the artifact
+> embeds the production Supabase URL. An older AAB in `build/` was a mock
+> build with no backend — do not reuse an artifact you did not produce with
+> this script.
 
 ## 3. Play Console listing
 
 - [ ] **App identity**: name `Tande`, application ID `com.tande.app`
       (autofills from the AAB), version `1.0.0+1`.
 - [x] **Legal docs**: publicados con GitHub Pages y verificados (HTTP 200):
-      https://moras98.github.io/amateur_tournaments/privacy-policy/ y
-      https://moras98.github.io/amateur_tournaments/terms-and-conditions/.
-      `AppConstants.privacyUrl` / `termsUrl` apuntan ahí. Falta pegar la URL
-      de privacidad en Play Console al completar la ficha.
-- [ ] **Data safety form** (must match the policy):
+      https://moras98.github.io/amateur_tournaments/privacy-policy/,
+      https://moras98.github.io/amateur_tournaments/terms-and-conditions/ y
+      https://moras98.github.io/amateur_tournaments/account-deletion/.
+      `AppConstants.privacyUrl` / `termsUrl` / `accountDeletionUrl` apuntan
+      ahí. Falta pegar esas URLs en Play Console al completar la ficha.
+- [ ] **Data safety form** — copy/paste draft in
+      [`store/privacy-forms.md`](store/privacy-forms.md). Must match the final
+      build (Sentry disabled and push not configured today).
       - Collected: **name, email, profile photo (from Google/Apple), date of
         birth, gender, phone (optional), approximate/precise location
-        (optional), user-generated tournaments/inscriptions**
+        (optional), tournament banner photos, user-generated
+        tournaments/inscriptions**
       - Device or other IDs: **push notification token** (only if the user
         accepts notifications; deleted on sign-out)
       - App activity: **in-app actions** (tournament created, inscription
         requested/confirmed, purchase started) · App info and performance:
-        **crash logs and diagnostics**
-      - Used for app functionality, analytics and diagnostics · **not sold** ·
-        **not used for ads**
+        **crash logs and diagnostics only if `SENTRY_DSN` is set** (empty in
+        the current release)
+      - Used for app functionality and analytics · **not sold** · **not used
+        for ads**
       - Shared: Supabase (backend and product analytics), Sentry (crash
         reporting, if configured), Google/Apple (login, purchases and push
         delivery), OpenStreetMap (maps)
+- [ ] **Account deletion URL**: use
+      https://moras98.github.io/amateur_tournaments/account-deletion/ in Play
+      Console (in-app deletion alone does not fill the Data safety field).
 - [ ] **Content rating** questionnaire (IARC) — sports/organizing tool, no
       violence, no in-app chat between strangers beyond tournament info.
 - [ ] **App access**: give reviewers a working login (demo account with a
       seeded tournament, or leave mocks out of the release build — release
       ships Supabase, so create a real reviewer account).
-- [ ] **Target audience**: 13+ (matches the privacy policy).
+- [ ] **Target audience**: **18+**. The app, privacy policy and terms enforce
+      18+ (sign-up rejects under-age birth dates), so Play's target audience,
+      content rating and Data safety answers must match. Do not include
+      13–17 in the target audience.
 - [ ] **Graphics**:
       - Feature graphic 1024×500 (fondo blanco, cresta verde `#1B8A5A` /
         `#2FB56A` + wordmark, "Tu torneo empieza acá")
@@ -229,7 +244,7 @@ the closed test** — never gate the 12 testers.
 - [x] **Pro features shipped (26/10)**: unlimited active tournaments (the
       gate) and **CSV export** (`lib/core/utils/csv_export.dart`, share sheet
       from the event screen). Plus, free for everyone: **waitlist with
-      automatic promotion** (`supabase/migrations/0007_waitlist.sql`, mock
+      automatic promotion** (`supabase/migrations/0017_waitlist.sql`, mock
       parity + tests). The waitlist is *not* a Pro bullet: the entitlement
       lives in the client, so it cannot be gated by the organizer's plan.
 - [ ] **Pro features pending** (each one is a paywall bullet only when it

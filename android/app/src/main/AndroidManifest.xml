@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- New inscription requests / decisions (Android 13+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Tande Pro subscriptions (Play Billing). Harmless while the products
+         are inert; required the moment they are created in Play Console. -->
+    <uses-permission android:name="com.android.vending.BILLING"/>
 
     <application
         android:label="Tande"

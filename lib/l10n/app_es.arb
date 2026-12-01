@@ -136,6 +136,9 @@
   "proPurchaseError": "No se pudo completar la compra. Intentá de nuevo.",
   "proLegalPrefix": "Leé los ",
   "privacyPolicy": "Política de privacidad",
+  "legalAndHelp": "Legal y ayuda",
+  "accountDeletionPage": "Cómo eliminar tu cuenta",
+  "contactSupport": "Escribinos",
   "accountCreatedConfirmEmail": "Cuenta creada. Revisá tu email para confirmarla y luego iniciá sesión.",
 
   "pwUseAtLeast8": "Usá al menos 8 caracteres",
