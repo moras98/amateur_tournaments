@@ -1,6 +1,7 @@
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/core/widgets/tande_empty_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ class BlockedOrganizersScreen extends ConsumerWidget {
       body: ref
           .watch(blockedOrganizersProvider)
           .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const TandeLoading(),
             error: (error, _) => TandeErrorState(
               title: l10n.loadErrorTitle,
               body: l10n.loadErrorBody,

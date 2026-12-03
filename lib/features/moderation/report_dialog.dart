@@ -1,3 +1,4 @@
+import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/data/repositories/moderation_repository.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -66,56 +67,73 @@ class _ReportDialogState extends State<ReportDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
-    return AlertDialog(
-      title: Text(l10n.reportEventTitle),
-      content: SizedBox(
-        width: 420,
-        child: RadioGroup<ReportReason>(
-          groupValue: _reason,
-          onChanged: (value) => setState(() => _reason = value),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.reportEventBody,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                for (final reason in _reasons)
-                  RadioListTile<ReportReason>(
-                    value: reason,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(_reasonLabel(l10n, reason)),
-                  ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _details,
-                  minLines: 2,
-                  maxLines: 3,
-                  maxLength: 500,
-                  decoration: InputDecoration(
-                    labelText: l10n.reportDetailsLabel,
-                    alignLabelWithHint: true,
-                  ),
-                ),
-              ],
+    final body = ConstrainedBox(
+      // The reason list + details field can exceed a short screen at
+      // large text sizes; the dialog stays usable instead of overflowing.
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.reportEventBody,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            RadioGroup<ReportReason>(
+              groupValue: _reason,
+              onChanged: (value) => setState(() => _reason = value),
+              child: Column(
+                children: [
+                  for (final reason in _reasons)
+                    RadioListTile<ReportReason>(
+                      value: reason,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_reasonLabel(l10n, reason)),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _details,
+              minLines: 2,
+              maxLines: 3,
+              maxLength: 500,
+              decoration: InputDecoration(
+                labelText: l10n.reportDetailsLabel,
+                alignLabelWithHint: true,
+              ),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _reason == null ? null : _submit,
-          child: Text(l10n.reportSubmit),
-        ),
-      ],
+    );
+
+    if (isCupertino(context)) {
+      return CupertinoCloseAlert(
+        title: l10n.reportEventTitle,
+        content: body,
+        confirmLabel: l10n.reportSubmit,
+        confirmEnabled: _reason != null,
+        onConfirm: _submit,
+      );
+    }
+
+    return CloseTopDialog(
+      icon: Icons.flag_outlined,
+      title: l10n.reportEventTitle,
+      confirmLabel: l10n.reportSubmit,
+      confirmEnabled: _reason != null,
+      onConfirm: _submit,
+      body: body,
     );
   }
 }

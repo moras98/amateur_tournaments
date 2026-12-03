@@ -8,6 +8,7 @@ import 'package:tande/core/observability/analytics.dart';
 import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/core/utils/country_code.dart';
 import 'package:tande/core/utils/format.dart';
+import 'package:tande/core/utils/log_action_error.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/explore/explore_providers.dart';
 import 'package:tande/features/organizer/organizer_providers.dart';
@@ -23,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:tande/core/map/tile_source.dart';
 
 /// Fallback map center until the device location arrives (Montevideo).
@@ -155,8 +157,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
 
     final tournamentAsync = ref.watch(tournamentProvider(sourceId));
     return tournamentAsync.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: TandeLoading()),
       error: (error, _) => Scaffold(
         appBar: AppBar(
           title: Text(
@@ -972,10 +973,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
 
       if (mounted) context.pop();
     } catch (error) {
+      logActionError('event.save', error);
       if (mounted) {
         showTandeToast(
           context,
-          l10n.eventSaveError(error),
+          l10n.eventSaveError,
           kind: ToastKind.error,
         );
       }

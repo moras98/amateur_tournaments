@@ -69,6 +69,7 @@ class CloseTopDialog extends StatelessWidget {
     required this.confirmLabel,
     required this.onConfirm,
     this.destructive = false,
+    this.confirmEnabled = true,
   });
 
   final IconData icon;
@@ -80,6 +81,10 @@ class CloseTopDialog extends StatelessWidget {
   final VoidCallback onConfirm;
   final bool destructive;
 
+  /// Lets form-like dialogs keep the confirm disabled until the input is
+  /// usable (e.g. a report needs a reason first).
+  final bool confirmEnabled;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -89,47 +94,53 @@ class CloseTopDialog extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         child: Stack(
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: destructive
-                          ? scheme.errorContainer
-                          : scheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      icon,
-                      color: destructive
-                          ? scheme.onErrorContainer
-                          : scheme.onPrimaryContainer,
+            // A form dialog (report/team name) can outgrow a short screen at
+            // large text sizes. The body scrolls on its own, but the fixed
+            // header and confirm must not overflow, so the whole column can
+            // scroll as a last resort.
+            SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: destructive
+                            ? scheme.errorContainer
+                            : scheme.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        color: destructive
+                            ? scheme.onErrorContainer
+                            : scheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                body,
-                const SizedBox(height: 24),
-                FilledButton(
-                  style: destructive
-                      ? FilledButton.styleFrom(
-                          backgroundColor: scheme.error,
-                          foregroundColor: scheme.onError,
-                        )
-                      : null,
-                  onPressed: onConfirm,
-                  child: Text(confirmLabel),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  body,
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    style: destructive
+                        ? FilledButton.styleFrom(
+                            backgroundColor: scheme.error,
+                            foregroundColor: scheme.onError,
+                          )
+                        : null,
+                    onPressed: confirmEnabled ? onConfirm : null,
+                    child: Text(confirmLabel),
+                  ),
+                ],
+              ),
             ),
             // Cancel lives here, on top: it eats into the dialog's padding,
             // beside the centered icon circle.
@@ -160,6 +171,7 @@ class CupertinoCloseAlert extends StatelessWidget {
     required this.onConfirm,
     this.content,
     this.destructive = false,
+    this.confirmEnabled = true,
   });
 
   final String title;
@@ -169,6 +181,10 @@ class CupertinoCloseAlert extends StatelessWidget {
 
   /// Red destructive action; otherwise the bold default.
   final bool destructive;
+
+  /// Mirrors [CloseTopDialog.confirmEnabled]: form-like alerts keep the
+  /// confirm disabled until the input is usable.
+  final bool confirmEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +203,7 @@ class CupertinoCloseAlert extends StatelessWidget {
             CupertinoDialogAction(
               isDestructiveAction: destructive,
               isDefaultAction: !destructive,
-              onPressed: onConfirm,
+              onPressed: confirmEnabled ? onConfirm : null,
               child: Text(confirmLabel),
             ),
           ],

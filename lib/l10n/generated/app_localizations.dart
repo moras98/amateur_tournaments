@@ -929,8 +929,8 @@ abstract class AppLocalizations {
   /// No description provided for @reportFailed.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos enviar el reporte: {error}'**
-  String reportFailed(Object error);
+  /// **'No pudimos enviar el reporte. Intentá de nuevo.'**
+  String get reportFailed;
 
   /// No description provided for @reportRequiresSignIn.
   ///
@@ -1109,8 +1109,8 @@ abstract class AppLocalizations {
   /// No description provided for @saveFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar: {error}'**
-  String saveFailed(Object error);
+  /// **'No se pudo guardar. Intentá de nuevo.'**
+  String get saveFailed;
 
   /// No description provided for @sportsYouPlay.
   ///
@@ -1823,8 +1823,8 @@ abstract class AppLocalizations {
   /// No description provided for @eventSaveError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar el evento: {error}'**
-  String eventSaveError(Object error);
+  /// **'No se pudo guardar el evento. Intentá de nuevo.'**
+  String get eventSaveError;
 
   /// No description provided for @editEvent.
   ///
@@ -1895,8 +1895,8 @@ abstract class AppLocalizations {
   /// No description provided for @updateEventError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo actualizar el evento: {error}'**
-  String updateEventError(Object error);
+  /// **'No se pudo actualizar el evento. Intentá de nuevo.'**
+  String get updateEventError;
 
   /// No description provided for @outsideUpdated.
   ///
@@ -1907,8 +1907,8 @@ abstract class AppLocalizations {
   /// No description provided for @updateError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo actualizar: {error}'**
-  String updateError(Object error);
+  /// **'No se pudo actualizar. Intentá de nuevo.'**
+  String get updateError;
 
   /// No description provided for @deleteConfirmTitle.
   ///
@@ -1925,8 +1925,8 @@ abstract class AppLocalizations {
   /// No description provided for @deleteError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo eliminar el evento: {error}'**
-  String deleteError(Object error);
+  /// **'No se pudo eliminar el evento. Intentá de nuevo.'**
+  String get deleteError;
 
   /// No description provided for @registrationConfirmed.
   ///
@@ -2141,8 +2141,8 @@ abstract class AppLocalizations {
   /// No description provided for @registerError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo inscribir: {error}'**
-  String registerError(Object error);
+  /// **'No se pudo inscribir. Intentá de nuevo.'**
+  String get registerError;
 
   /// No description provided for @cancelConfirmTitle.
   ///
@@ -2171,8 +2171,8 @@ abstract class AppLocalizations {
   /// No description provided for @cancelError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo cancelar: {error}'**
-  String cancelError(Object error);
+  /// **'No se pudo cancelar. Intentá de nuevo.'**
+  String get cancelError;
 
   /// No description provided for @tournamentLoadError.
   ///
@@ -2351,8 +2351,8 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo eliminar la cuenta: {error}'**
-  String deleteAccountFailed(Object error);
+  /// **'No se pudo eliminar la cuenta. Intentá de nuevo.'**
+  String get deleteAccountFailed;
 
   /// No description provided for @createEventNoContactTitle.
   ///
@@ -2462,6 +2462,12 @@ abstract class AppLocalizations {
   /// **'Revisá tu conexión e intentá de nuevo.'**
   String get loadErrorBody;
 
+  /// No description provided for @loading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando…'**
+  String get loading;
+
   /// No description provided for @showPassword.
   ///
   /// In es, this message translates to:
@@ -2491,6 +2497,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Solicitudes'**
   String get eventRequestsTitle;
+
+  /// No description provided for @emptyFilterBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Probá con otro filtro para ver más resultados.'**
+  String get emptyFilterBody;
+
+  /// No description provided for @emptySearchBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Probá con otra búsqueda o borrá el texto.'**
+  String get emptySearchBody;
+
+  /// No description provided for @viewAsList.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver eventos en lista'**
+  String get viewAsList;
 
   /// No description provided for @whatsappRegistrationMessage.
   ///

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tande/core/widgets/tande_empty_state.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:tande/core/widgets/fade_scroll_row.dart';
 
 enum _StatusFilter { all, pending, confirmed }
@@ -55,11 +56,15 @@ class _MyInscriptionsScreenState extends ConsumerState<MyInscriptionsScreen> {
     setState(() => _search = value);
   }
 
+  void _clearSearch() {
+    _searchController.clear();
+    _searchNow('');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final results = ref.watch(myInscriptionsProvider);
-    final theme = Theme.of(context);
     final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
@@ -105,8 +110,7 @@ class _MyInscriptionsScreenState extends ConsumerState<MyInscriptionsScreen> {
                   ),
                   Expanded(
                     child: results.when(
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
+                      loading: () => const TandeLoading(),
                       error: (error, _) => TandeErrorState(
                         title: l10n.loadErrorTitle,
                         body: l10n.loadErrorBody,
@@ -129,19 +133,22 @@ class _MyInscriptionsScreenState extends ConsumerState<MyInscriptionsScreen> {
                               ? _EmptyOnboarding(
                                   onExplore: () => context.go('/explore'),
                                 )
-                              : Center(
-                                  child: Text(
-                                    switch (_filter) {
-                                      _StatusFilter.all =>
-                                        l10n.emptyInscriptionsAll,
-                                      _StatusFilter.pending =>
-                                        l10n.emptyInscriptionsPending,
-                                      _StatusFilter.confirmed =>
-                                        l10n.emptyInscriptionsConfirmed,
-                                    },
-                                    style: theme.textTheme.bodyLarge?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
+                              : TandeEmptyState(
+                                  icon: Icons.filter_alt_off_outlined,
+                                  title: switch (_filter) {
+                                    _StatusFilter.all =>
+                                      l10n.emptyInscriptionsAll,
+                                    _StatusFilter.pending =>
+                                      l10n.emptyInscriptionsPending,
+                                    _StatusFilter.confirmed =>
+                                      l10n.emptyInscriptionsConfirmed,
+                                  },
+                                  body: l10n.emptyFilterBody,
+                                  action: OutlinedButton(
+                                    onPressed: () => setState(
+                                      () => _filter = _StatusFilter.all,
                                     ),
+                                    child: Text(l10n.filterAll),
                                   ),
                                 );
                         }
@@ -161,16 +168,13 @@ class _MyInscriptionsScreenState extends ConsumerState<MyInscriptionsScreen> {
                                         t.city.toLowerCase().contains(query));
                               }).toList();
                         if (filtered.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(32),
-                              child: Text(
-                                l10n.searchNoResults(_search),
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
+                          return TandeEmptyState(
+                            icon: Icons.search_off_rounded,
+                            title: l10n.searchNoResults(_search),
+                            body: l10n.emptySearchBody,
+                            action: TextButton(
+                              onPressed: _clearSearch,
+                              child: Text(l10n.clearSearch),
                             ),
                           );
                         }

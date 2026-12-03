@@ -7,6 +7,7 @@ import 'package:tande/core/utils/nav_geometry.dart';
 import 'package:tande/core/widgets/search_capsule.dart';
 import 'package:tande/core/widgets/tande_empty_state.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tournament_banner.dart';
 import 'package:tande/data/repositories/providers.dart';
@@ -67,6 +68,12 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
   void _searchNow(String value) {
     _debounce?.cancel();
     setState(() => _search = value);
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+    _searchController.clear();
+    setState(() => _search = '');
   }
 
   /// Create. Opens the event form only after the two gates that must come
@@ -182,7 +189,7 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
               top: isOrganizer ? topInset + kNavCapsuleRegionHeight : topInset,
             ),
             child: profileAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const TandeLoading(),
               error: (error, _) => TandeErrorState(
                 title: l10n.loadErrorTitle,
                 body: l10n.loadErrorBody,
@@ -192,7 +199,11 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
               data: (profile) {
                 if (profile == null) return const SizedBox.shrink();
                 if (!profile.isOrganizer) return const _OrganizerGate();
-                return _MyEvents(search: _search, sort: _sort);
+                return _MyEvents(
+                  search: _search,
+                  sort: _sort,
+                  onClearSearch: _clearSearch,
+                );
               },
             ),
           ),
@@ -245,12 +256,17 @@ class _OrganizerGate extends StatelessWidget {
 }
 
 class _MyEvents extends ConsumerWidget {
-  const _MyEvents({required this.search, required this.sort});
+  const _MyEvents({
+    required this.search,
+    required this.sort,
+    required this.onClearSearch,
+  });
 
   /// Free-text filter (title, venue, city), already debounced upstream.
   final String search;
 
   final _EventSort sort;
+  final VoidCallback onClearSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -259,7 +275,7 @@ class _MyEvents extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return results.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const TandeLoading(),
       error: (error, _) => TandeErrorState(
         title: l10n.loadErrorTitle,
         body: l10n.loadErrorBody,
@@ -289,16 +305,13 @@ class _MyEvents extends ConsumerWidget {
                   )
                   .toList();
         if (filtered.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text(
-                l10n.searchNoResults(search),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
+          return TandeEmptyState(
+            icon: Icons.search_off_rounded,
+            title: l10n.searchNoResults(search),
+            body: l10n.emptySearchBody,
+            action: TextButton(
+              onPressed: onClearSearch,
+              child: Text(l10n.clearSearch),
             ),
           );
         }

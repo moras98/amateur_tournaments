@@ -446,9 +446,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportSent => 'Recibimos tu reporte. Gracias por avisar.';
 
   @override
-  String reportFailed(Object error) {
-    return 'No pudimos enviar el reporte: $error';
-  }
+  String get reportFailed => 'No pudimos enviar el reporte. Intentá de nuevo.';
 
   @override
   String get reportRequiresSignIn => 'Iniciá sesión para reportar un torneo.';
@@ -546,9 +544,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noSession => 'No hay sesión iniciada';
 
   @override
-  String saveFailed(Object error) {
-    return 'No se pudo guardar: $error';
-  }
+  String get saveFailed => 'No se pudo guardar. Intentá de nuevo.';
 
   @override
   String get sportsYouPlay => 'Deportes que jugás';
@@ -973,9 +969,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventPublished => 'Evento publicado';
 
   @override
-  String eventSaveError(Object error) {
-    return 'No se pudo guardar el evento: $error';
-  }
+  String get eventSaveError =>
+      'No se pudo guardar el evento. Intentá de nuevo.';
 
   @override
   String get editEvent => 'Editar evento';
@@ -1013,17 +1008,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emptyRequestsRejected => 'No hay solicitudes rechazadas';
 
   @override
-  String updateEventError(Object error) {
-    return 'No se pudo actualizar el evento: $error';
-  }
+  String get updateEventError =>
+      'No se pudo actualizar el evento. Intentá de nuevo.';
 
   @override
   String get outsideUpdated => 'Confirmados fuera de la app actualizados';
 
   @override
-  String updateError(Object error) {
-    return 'No se pudo actualizar: $error';
-  }
+  String get updateError => 'No se pudo actualizar. Intentá de nuevo.';
 
   @override
   String get deleteConfirmTitle => '¿Eliminar evento?';
@@ -1033,9 +1025,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esto elimina el evento y todas sus inscripciones. No se puede deshacer.';
 
   @override
-  String deleteError(Object error) {
-    return 'No se pudo eliminar el evento: $error';
-  }
+  String get deleteError => 'No se pudo eliminar el evento. Intentá de nuevo.';
 
   @override
   String get registrationConfirmed => 'Inscripción confirmada';
@@ -1159,9 +1149,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Inscripción solicitada. Escribile al organizador por WhatsApp para coordinar el pago.';
 
   @override
-  String registerError(Object error) {
-    return 'No se pudo inscribir: $error';
-  }
+  String get registerError => 'No se pudo inscribir. Intentá de nuevo.';
 
   @override
   String get cancelConfirmTitle => '¿Cancelar inscripción?';
@@ -1177,9 +1165,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registrationCancelled => 'Inscripción cancelada';
 
   @override
-  String cancelError(Object error) {
-    return 'No se pudo cancelar: $error';
-  }
+  String get cancelError => 'No se pudo cancelar. Intentá de nuevo.';
 
   @override
   String tournamentLoadError(Object error) {
@@ -1292,9 +1278,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteAccountSuccess => 'Tu cuenta fue eliminada.';
 
   @override
-  String deleteAccountFailed(Object error) {
-    return 'No se pudo eliminar la cuenta: $error';
-  }
+  String get deleteAccountFailed =>
+      'No se pudo eliminar la cuenta. Intentá de nuevo.';
 
   @override
   String get createEventNoContactTitle => 'Falta una forma de contacto';
@@ -1368,6 +1353,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loadErrorBody => 'Revisá tu conexión e intentá de nuevo.';
 
   @override
+  String get loading => 'Cargando…';
+
+  @override
   String get showPassword => 'Mostrar contraseña';
 
   @override
@@ -1382,6 +1370,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventRequestsTitle => 'Solicitudes';
+
+  @override
+  String get emptyFilterBody =>
+      'Probá con otro filtro para ver más resultados.';
+
+  @override
+  String get emptySearchBody => 'Probá con otra búsqueda o borrá el texto.';
+
+  @override
+  String get viewAsList => 'Ver eventos en lista';
 
   @override
   String whatsappRegistrationMessage(String title, String date) {

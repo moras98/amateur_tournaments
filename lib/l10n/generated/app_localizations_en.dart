@@ -440,9 +440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportSent => 'We received your report. Thanks for flagging it.';
 
   @override
-  String reportFailed(Object error) {
-    return 'We couldn\'t send the report: $error';
-  }
+  String get reportFailed => 'We couldn\'t send the report. Try again.';
 
   @override
   String get reportRequiresSignIn => 'Sign in to report a tournament.';
@@ -541,9 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSession => 'No signed-in session';
 
   @override
-  String saveFailed(Object error) {
-    return 'Couldn\'t save: $error';
-  }
+  String get saveFailed => 'Couldn\'t save. Try again.';
 
   @override
   String get sportsYouPlay => 'Sports you play';
@@ -963,9 +959,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventPublished => 'Event published';
 
   @override
-  String eventSaveError(Object error) {
-    return 'Couldn\'t save the event: $error';
-  }
+  String get eventSaveError => 'Couldn\'t save the event. Try again.';
 
   @override
   String get editEvent => 'Edit event';
@@ -1003,17 +997,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyRequestsRejected => 'No rejected requests';
 
   @override
-  String updateEventError(Object error) {
-    return 'Couldn\'t update the event: $error';
-  }
+  String get updateEventError => 'Couldn\'t update the event. Try again.';
 
   @override
   String get outsideUpdated => 'Off-app confirmations updated';
 
   @override
-  String updateError(Object error) {
-    return 'Couldn\'t update: $error';
-  }
+  String get updateError => 'Couldn\'t update. Try again.';
 
   @override
   String get deleteConfirmTitle => 'Delete event?';
@@ -1023,9 +1013,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This deletes the event and all of its sign-ups. This can\'t be undone.';
 
   @override
-  String deleteError(Object error) {
-    return 'Couldn\'t delete the event: $error';
-  }
+  String get deleteError => 'Couldn\'t delete the event. Try again.';
 
   @override
   String get registrationConfirmed => 'Sign-up confirmed';
@@ -1149,9 +1137,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign-up requested. Message the organizer on WhatsApp to arrange payment.';
 
   @override
-  String registerError(Object error) {
-    return 'Couldn\'t register: $error';
-  }
+  String get registerError => 'Couldn\'t register. Try again.';
 
   @override
   String get cancelConfirmTitle => 'Cancel sign-up?';
@@ -1167,9 +1153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationCancelled => 'Sign-up cancelled';
 
   @override
-  String cancelError(Object error) {
-    return 'Couldn\'t cancel: $error';
-  }
+  String get cancelError => 'Couldn\'t cancel. Try again.';
 
   @override
   String tournamentLoadError(Object error) {
@@ -1282,9 +1266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountSuccess => 'Your account has been deleted.';
 
   @override
-  String deleteAccountFailed(Object error) {
-    return 'Couldn\'t delete the account: $error';
-  }
+  String get deleteAccountFailed => 'Couldn\'t delete the account. Try again.';
 
   @override
   String get createEventNoContactTitle => 'Missing a contact channel';
@@ -1358,6 +1340,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorBody => 'Check your connection and try again.';
 
   @override
+  String get loading => 'Loading…';
+
+  @override
   String get showPassword => 'Show password';
 
   @override
@@ -1371,6 +1356,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventRequestsTitle => 'Requests';
+
+  @override
+  String get emptyFilterBody => 'Try another filter to see more results.';
+
+  @override
+  String get emptySearchBody => 'Try another search or clear the text.';
+
+  @override
+  String get viewAsList => 'View events as a list';
 
   @override
   String whatsappRegistrationMessage(String title, String date) {

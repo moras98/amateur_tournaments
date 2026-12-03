@@ -1,6 +1,8 @@
 import 'package:tande/core/utils/nav_geometry.dart';
 import 'package:tande/core/widgets/search_capsule.dart';
+import 'package:tande/core/widgets/tande_empty_state.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:tande/features/explore/explore_providers.dart';
 import 'package:tande/features/explore/widgets/filter_sheet.dart';
 import 'package:tande/features/explore/widgets/tournament_list.dart';
@@ -96,7 +98,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   : 0,
             ),
             child: results.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const TandeLoading(),
               error: (error, _) => TandeErrorState(
                 title: l10n.loadErrorTitle,
                 body: l10n.exploreLoadError,
@@ -112,15 +114,32 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 final Widget mapChild;
                 final user = location.valueOrNull;
                 if (location.isLoading && !location.hasValue) {
-                  mapChild = const Center(
+                  mapChild = const TandeLoading(
                     key: ValueKey('map-loading'),
-                    child: CircularProgressIndicator(),
                   );
                 } else if (user == null &&
                     !tournaments.any((t) => t.location != null)) {
                   mapChild = _NoLocationPrompt(
                     key: const ValueKey('map-no-location'),
                     onRetry: () => ref.invalidate(userLocationProvider),
+                    onShowList: () =>
+                        ref.read(exploreViewProvider.notifier).state =
+                            ExploreView.list,
+                  );
+                } else if (tournaments.isEmpty) {
+                  // A map with no pins is a dead screen: offer the same way
+                  // out as the list's empty state.
+                  mapChild = TandeEmptyState(
+                    key: const ValueKey('map-empty'),
+                    icon: Icons.search_off_rounded,
+                    title: l10n.noTournaments,
+                    body: l10n.noTournamentsBody,
+                    action: TextButton(
+                      onPressed: () => ref
+                          .read(exploreFiltersProvider.notifier)
+                          .clearAll(),
+                      child: Text(l10n.clearFilters),
+                    ),
                   );
                 } else {
                   mapChild = TournamentMap(
@@ -192,50 +211,39 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
 /// Map placeholder when the device location is unavailable and there are no
 /// pins to frame: asking for the permission again is the only way to a map,
-/// so none is mounted (and no tiles are wasted).
+/// so none is mounted (and no tiles are wasted). The list stays one tap away:
+/// a first run shouldn't be a permission wall.
 class _NoLocationPrompt extends StatelessWidget {
-  const _NoLocationPrompt({super.key, required this.onRetry});
+  const _NoLocationPrompt({
+    super.key,
+    required this.onRetry,
+    required this.onShowList,
+  });
 
   final VoidCallback onRetry;
+  final VoidCallback onShowList;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.location_off_outlined,
-              size: 56,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.noLocationTitle,
-              style: theme.textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.noLocationBody,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            TextButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.my_location),
-              label: Text(l10n.useMyLocation),
-            ),
-          ],
-        ),
+    return TandeEmptyState(
+      icon: Icons.location_off_outlined,
+      title: l10n.noLocationTitle,
+      body: l10n.noLocationBody,
+      action: Column(
+        children: [
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.my_location),
+            label: Text(l10n.useMyLocation),
+          ),
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: onShowList,
+            child: Text(l10n.viewAsList),
+          ),
+        ],
       ),
     );
   }

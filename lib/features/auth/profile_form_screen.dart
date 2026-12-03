@@ -5,6 +5,7 @@ import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/core/utils/age.dart';
 import 'package:tande/core/utils/contact.dart';
 import 'package:tande/core/utils/country_code.dart';
+import 'package:tande/core/utils/log_action_error.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/auth/widgets/profile_fields.dart';
 import 'package:tande/features/explore/explore_providers.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 
 /// Creates or edits the signed-in user's profile.
 ///
@@ -270,8 +272,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         context.go(destination);
       }
     } catch (e) {
+      logActionError('profile.save', e);
       if (mounted) {
-        showTandeToast(context, l10n.saveFailed('$e'), kind: ToastKind.error);
+        showTandeToast(context, l10n.saveFailed, kind: ToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -291,7 +294,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         title: Text(isEdit ? l10n.editProfile : l10n.completeProfileTitle),
       ),
       body: profileAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const TandeLoading(),
         error: (error, _) => TandeErrorState(
           title: l10n.loadErrorTitle,
           body: l10n.loadErrorBody,

@@ -9,6 +9,7 @@ import 'package:tande/core/utils/contact.dart';
 import 'package:tande/core/widgets/contact_sheet.dart';
 import 'package:tande/models/contact_channel.dart';
 import 'package:tande/core/utils/format.dart';
+import 'package:tande/core/utils/log_action_error.dart';
 import 'package:tande/core/widgets/tournament_banner.dart';
 import 'package:tande/data/auth/auth_repository.dart';
 import 'package:tande/data/moderation/blocked_organizers.dart';
@@ -31,6 +32,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 
 /// Extra actions in the event app bar (overflow menu).
 enum _EventMenuAction { report, block }
@@ -149,10 +151,11 @@ class _TournamentDetailScreenState
       }
       showTandeToast(context, message);
     } catch (error) {
+      logActionError('inscription.register', error);
       if (mounted) {
         showTandeToast(
           context,
-          l10n.registerError(error),
+          l10n.registerError,
           kind: ToastKind.error,
         );
       }
@@ -199,8 +202,9 @@ class _TournamentDetailScreenState
         );
       }
     } catch (error) {
+      logActionError('inscription.cancel', error);
       if (mounted) {
-        showTandeToast(context, l10n.cancelError(error), kind: ToastKind.error);
+        showTandeToast(context, l10n.cancelError, kind: ToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _cancelling = false);
@@ -306,10 +310,11 @@ class _TournamentDetailScreenState
       if (!mounted) return;
       showTandeToast(context, l10n.reportSent, kind: ToastKind.success);
     } catch (error) {
+      logActionError('tournament.report', error);
       if (!mounted) return;
       showTandeToast(
         context,
-        l10n.reportFailed('$error'),
+        l10n.reportFailed,
         kind: ToastKind.error,
       );
     }
@@ -419,7 +424,7 @@ class _TournamentDetailScreenState
         ],
       ),
       body: tournamentAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const TandeLoading(),
         error: (error, _) => TandeErrorState(
           title: l10n.loadErrorTitle,
           body: l10n.loadErrorBody,

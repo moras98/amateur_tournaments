@@ -3,6 +3,7 @@ import 'package:tande/core/observability/analytics.dart';
 import 'package:tande/core/utils/contact.dart';
 import 'package:tande/core/utils/csv_export.dart';
 import 'package:tande/core/utils/format.dart';
+import 'package:tande/core/utils/log_action_error.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/explore/explore_providers.dart';
 import 'package:tande/features/inscriptions/inscriptions_providers.dart';
@@ -20,6 +21,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
+import 'package:tande/core/widgets/tande_empty_state.dart';
 import 'package:tande/core/widgets/fade_scroll_row.dart';
 import 'package:tande/core/widgets/contact_sheet.dart';
 import 'package:tande/models/contact_channel.dart';
@@ -65,8 +68,7 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
       // refetches instead of blanking to a spinner. The first load still spins
       // because there is no previous value.
       skipLoadingOnReload: true,
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: TandeLoading()),
       error: (error, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.eventRequestsTitle)),
         body: TandeErrorState(
@@ -282,7 +284,7 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
               // Same as the tournament above: a reload after a decision keeps
               // the list on screen; only the first load spins.
               skipLoadingOnReload: true,
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const TandeLoading(),
               error: (error, _) => TandeErrorState(
                 title: l10n.loadErrorTitle,
                 body: l10n.loadErrorBody,
@@ -296,18 +298,23 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
                     .where((i) => i.status.name == _view.name)
                     .toList();
                 if (visible.isEmpty) {
-                  return Center(
-                    child: Text(
-                      switch (_view) {
-                        _RequestsView.pending => l10n.emptyRequestsPending,
-                        _RequestsView.confirmed => l10n.emptyRequestsConfirmed,
-                        _RequestsView.rejected => l10n.emptyRequestsRejected,
-                        _RequestsView.waitlisted => l10n.emptyRequestsWaitlist,
-                      },
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  return TandeEmptyState(
+                    icon: Icons.inbox_outlined,
+                    title: switch (_view) {
+                      _RequestsView.pending => l10n.emptyRequestsPending,
+                      _RequestsView.confirmed => l10n.emptyRequestsConfirmed,
+                      _RequestsView.rejected => l10n.emptyRequestsRejected,
+                      _RequestsView.waitlisted => l10n.emptyRequestsWaitlist,
+                    },
+                    body: l10n.emptyFilterBody,
+                    action: _view == _RequestsView.pending
+                        ? null
+                        : TextButton(
+                            onPressed: () => setState(
+                              () => _view = _RequestsView.pending,
+                            ),
+                            child: Text(l10n.filterPending),
+                          ),
                   );
                 }
                 return ListView.separated(
@@ -407,10 +414,11 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
         kind: ToastKind.success,
       );
     } catch (error) {
+      logActionError('event.status', error);
       if (mounted) {
         showTandeToast(
           context,
-          l10n.updateEventError(error),
+          l10n.updateEventError,
           kind: ToastKind.error,
         );
       }
@@ -476,12 +484,13 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
       if (!mounted) return;
       showTandeToast(context, l10n.outsideUpdated, kind: ToastKind.success);
     } catch (error) {
+      logActionError('event.requests.manual', error);
       if (!mounted) return;
       // Put the truth back on screen: the overlay goes and the stored value
       // takes over.
       setState(() => _manualShown = null);
       _manualQueued = null;
-      showTandeToast(context, l10n.updateError(error), kind: ToastKind.error);
+      showTandeToast(context, l10n.updateError, kind: ToastKind.error);
     } finally {
       _manualWriting = false;
     }
@@ -512,8 +521,9 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
         ..invalidate(tournamentInscriptionsProvider(tournament.id));
       if (mounted) context.pop();
     } catch (error) {
+      logActionError('event.delete', error);
       if (mounted) {
-        showTandeToast(context, l10n.deleteError(error), kind: ToastKind.error);
+        showTandeToast(context, l10n.deleteError, kind: ToastKind.error);
       }
     }
   }
@@ -553,8 +563,9 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
         onAction: canNotify ? () => _notifyDecision(inscription, status) : null,
       );
     } catch (error) {
+      logActionError('event.requests.decide', error);
       if (mounted) {
-        showTandeToast(context, l10n.updateError(error), kind: ToastKind.error);
+        showTandeToast(context, l10n.updateError, kind: ToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _deciding = false);

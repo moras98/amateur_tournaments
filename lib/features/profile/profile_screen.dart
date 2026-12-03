@@ -3,9 +3,11 @@ import 'package:tande/core/sports.dart';
 import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/core/theme/app_gradients.dart';
 import 'package:tande/core/utils/format.dart';
+import 'package:tande/core/utils/log_action_error.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tande_empty_state.dart';
 import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/organizer/organizer_providers.dart';
@@ -125,10 +127,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         kind: ToastKind.success,
       );
     } catch (error) {
+      logActionError('account.delete', error);
       if (!mounted) return;
       showTandeToast(
         context,
-        l10n.deleteAccountFailed('$error'),
+        l10n.deleteAccountFailed,
         kind: ToastKind.error,
       );
     } finally {
@@ -150,7 +153,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: SafeArea(
         bottom: false,
         child: profileAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const TandeLoading(),
           error: (error, _) => TandeErrorState(
             title: l10n.loadErrorTitle,
             body: l10n.loadErrorBody,
@@ -467,10 +470,29 @@ class _InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: Text(value, style: Theme.of(context).textTheme.bodyMedium),
+    final theme = Theme.of(context);
+
+    // ListTile's trailing slot caps at the full tile width: with a large
+    // text scale a long value (or "Organizador") starves the label and the
+    // tile asserts. A plain row lets both sides wrap instead.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon),
+          const SizedBox(width: 16),
+          Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

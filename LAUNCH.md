@@ -187,8 +187,12 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       - Feature graphic 1024×500 — `store/play-feature-graphic-1024x500.png`
         (degradado de marca + marca blanca + wordmark + tagline). Regenerable
         con `python3 scripts/generate_store_assets.py`.
-      - ⬜ ≥ 2 phone screenshots (emulator or the YAL L21): mapa en Explore,
-        lista filtrada, detalle del torneo, inscripción — UI en **es**
+      - ✅ 6 phone screenshots 1440×2560 in `store/screenshots/`
+        (explorar, detalle, inscripciones, organizar, solicitudes, perfil).
+        Regenerate with
+        `flutter test test/store_screenshots_test.dart --dart-define=STORE_SCREENSHOTS=true --update-goldens`.
+        Still pending: a **map** screenshot on a real device (tests use a
+        transparent fake tile provider). UI en **es**.
 - [ ] **Copy** from `store/play-store.md`: título (26), descripción corta (77),
       descripción larga, keywords de App Store. Ya está reescrita para decir sólo
       lo que la app hace.

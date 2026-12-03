@@ -2,6 +2,7 @@ import 'package:tande/features/organizer/organizer_providers.dart';
 import 'package:tande/features/pro/paywall_screen.dart';
 import 'package:tande/features/pro/pro_providers.dart';
 import 'package:tande/core/constants.dart';
+import 'package:tande/core/widgets/tande_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,8 +29,7 @@ class ProGate extends ConsumerWidget {
     final tournaments = ref.watch(myTournamentsProvider);
     return tournaments.when(
       // A spinner is better than flashing the form and then replacing it.
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: TandeLoading()),
       // Never turn a network failure into a paywall: the organizer gets the
       // form and the final save check still runs.
       error: (error, stack) => child,

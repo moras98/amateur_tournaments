@@ -281,7 +281,7 @@ void main() {
       expect(find.text('No pudimos encontrar tu ubicación'), findsOneWidget);
 
       // Retrying re-requests the location (still unavailable in tests).
-      await tester.tap(find.widgetWithText(TextButton, 'Usar mi ubicación'));
+      await tester.tap(find.text('Usar mi ubicación'));
       await tester.pumpAndSettle();
       expect(find.text('No pudimos encontrar tu ubicación'), findsOneWidget);
     });

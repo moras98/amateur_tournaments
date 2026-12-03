@@ -94,12 +94,20 @@ Your tournament starts here.
 | Pieza | Especificación | Estado |
 |---|---|---|
 | Icono de tienda | 512×512 PNG (Play) / 1024×1024 sin alpha (App Store) | ✅ `store/play-icon-512.png` (Play) y `assets/icon.png` (App Store), generados con `scripts/generate_brand_assets.py` |
-| Feature graphic (Play) | 1024×500, fondo blanco, cresta verde `#1B8A5A`→`#2FB56A` + wordmark, texto "Tande — Tu torneo empieza acá" | ⬜ |
-| Capturas teléfono | ≥ 2 (recomendado 4): mapa en Explore · lista filtrada · detalle del torneo · inscripción | ⬜ |
+| Feature graphic (Play) | 1024×500, fondo blanco, cresta verde `#1B8A5A`→`#2FB56A` + wordmark, texto "Tande — Tu torneo empieza acá" | ✅ `store/play-feature-graphic-1024x500.png` |
+| Capturas teléfono | ≥ 2 (recomendado 4): mapa en Explore · lista filtrada · detalle del torneo · inscripción | ✅ 6 capturas 1440×2560 en `store/screenshots/` (ES); regenerables con el comando de abajo. El mapa real falta: en tests los tiles son un fake transparente, así que esa captura se toma en un dispositivo |
 | Capturas iPad (App Store) | sólo si se declara soporte iPad | ⬜ |
 
-Las capturas van en **es** con el mapa de Montevideo y precios `$ 25.000`. Para el locale `en`,
-las mismas pantallas con la UI en inglés.
+Las capturas van en **es** con precios `$ 25.000`. Para el locale `en`, las mismas pantallas
+con la UI en inglés.
+
+```bash
+flutter test test/store_screenshots_test.dart \
+  --dart-define=STORE_SCREENSHOTS=true --update-goldens
+```
+
+Salida: `store/screenshots/01-explorar.png` … `06-perfil.png` (1440×2560, 9:16). La app se
+renderiza en modo demo con datos semilla; no hay contenido de producción todavía.
 
 ---
 

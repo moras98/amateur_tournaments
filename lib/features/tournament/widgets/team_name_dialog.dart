@@ -1,4 +1,6 @@
+import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// Asks for the team name before the inscription is created.
@@ -50,19 +52,32 @@ class _TeamNameDialogState extends State<TeamNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.teamNameTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.teamNameBody,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+    final useCupertino = isCupertino(context);
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.teamNameBody,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 12),
+        ),
+        const SizedBox(height: 12),
+        if (useCupertino)
+          CupertinoTextField(
+            key: const Key('team-name-field'),
+            controller: _controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            placeholder: l10n.teamNameLabel,
+            onSubmitted: (_) => _submit(),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          )
+        else
           TextField(
             key: const Key('team-name-field'),
             controller: _controller,
@@ -78,15 +93,34 @@ class _TeamNameDialogState extends State<TeamNameDialog> {
               errorText: _error,
             ),
           ),
+        if (_error != null && useCupertino) ...[
+          const SizedBox(height: 6),
+          Text(
+            _error!,
+            style: TextStyle(
+              color: CupertinoColors.systemRed.resolveFrom(context),
+              fontSize: 12,
+            ),
+          ),
         ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _submit, child: Text(l10n.confirm)),
       ],
+    );
+
+    if (useCupertino) {
+      return CupertinoCloseAlert(
+        title: l10n.teamNameTitle,
+        content: body,
+        confirmLabel: l10n.confirm,
+        onConfirm: _submit,
+      );
+    }
+
+    return CloseTopDialog(
+      icon: Icons.groups_outlined,
+      title: l10n.teamNameTitle,
+      body: body,
+      confirmLabel: l10n.confirm,
+      onConfirm: _submit,
     );
   }
 }
