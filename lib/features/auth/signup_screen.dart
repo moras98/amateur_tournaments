@@ -45,6 +45,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   /// Tick of the terms checkbox (step 1 gates on it).
   bool _termsAccepted = false;
 
+  /// Password visibility (the checklist explains the rules; this lets the
+  /// user check what they typed).
+  bool _obscurePassword = true;
+
   // Debounced live duplicate checks (250 ms, like the inscriptions
   // search): each flag feeds its field's validator.
   Timer? _emailDebounce;
@@ -425,10 +429,22 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       const SizedBox(height: 12),
       TextFormField(
         controller: _passwordController,
-        obscureText: true,
+        obscureText: _obscurePassword,
         autofillHints: const [AutofillHints.newPassword],
         onFieldSubmitted: (_) => _next(),
-        decoration: InputDecoration(labelText: l10n.passwordLabel),
+        decoration: InputDecoration(
+          labelText: l10n.passwordLabel,
+          suffixIcon: IconButton(
+            tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
+            icon: Icon(
+              _obscurePassword
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+            onPressed: () =>
+                setState(() => _obscurePassword = !_obscurePassword),
+          ),
+        ),
         // The live checklist below mirrors these rules.
         validator: (value) => PasswordRules.validate(value ?? '', l10n),
         onChanged: (_) => setState(() {}),

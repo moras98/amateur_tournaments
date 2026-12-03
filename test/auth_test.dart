@@ -1253,6 +1253,32 @@ void main() {
       expect(auth.currentSession!.recovery, isFalse);
     });
 
+    testWidgets('the login password can be revealed', (tester) async {
+      final auth = MockAuthRepository(signedIn: false);
+      await tester.pumpWidget(appHarness(auth: auth));
+      await tester.pumpAndSettle();
+      await openLogin(tester);
+
+      final passwordField = find.byType(TextFormField).last;
+      bool obscured() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: passwordField,
+              matching: find.byType(EditableText),
+            ),
+          )
+          .obscureText;
+
+      expect(obscured(), isTrue);
+      expect(find.byTooltip('Mostrar contraseña'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Mostrar contraseña'));
+      await tester.pumpAndSettle();
+
+      expect(obscured(), isFalse);
+      expect(find.byTooltip('Ocultar contraseña'), findsOneWidget);
+    });
+
     testWidgets('login offers the reset link and emails the address', (
       tester,
     ) async {

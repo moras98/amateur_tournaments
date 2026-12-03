@@ -2449,6 +2449,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver'**
   String get notifView;
+
+  /// No description provided for @loadErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar esto'**
+  String get loadErrorTitle;
+
+  /// No description provided for @loadErrorBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisá tu conexión e intentá de nuevo.'**
+  String get loadErrorBody;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get hidePassword;
+
+  /// No description provided for @completeProfileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Completá tu perfil'**
+  String get completeProfileTitle;
+
+  /// No description provided for @notSignedInBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciá sesión para ver tu perfil y tus inscripciones.'**
+  String get notSignedInBody;
+
+  /// No description provided for @eventRequestsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes'**
+  String get eventRequestsTitle;
+
+  /// No description provided for @whatsappRegistrationMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Hola! Me acabo de inscribir en \"{title}\" ({date}). ¿Cómo coordino el pago?'**
+  String whatsappRegistrationMessage(String title, String date);
+
+  /// No description provided for @whatsappContactMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Hola! Tengo una consulta sobre \"{title}\".'**
+  String whatsappContactMessage(String title);
 }
 
 class _AppLocalizationsDelegate

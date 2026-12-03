@@ -4,6 +4,8 @@ import 'package:tande/core/theme/adaptive.dart';
 import 'package:tande/core/theme/app_gradients.dart';
 import 'package:tande/core/utils/format.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/core/widgets/tande_empty_state.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/data/repositories/providers.dart';
 import 'package:tande/features/organizer/organizer_providers.dart';
@@ -149,20 +151,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         bottom: false,
         child: profileAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(child: Text(l10n.loadError(error))),
+          error: (error, _) => TandeErrorState(
+            title: l10n.loadErrorTitle,
+            body: l10n.loadErrorBody,
+            retryLabel: l10n.retry,
+            onRetry: () => ref.invalidate(currentProfileProvider),
+          ),
           data: (profile) {
             if (profile == null) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.notSignedIn),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => context.go('/login?from=%2Fprofile'),
-                      child: Text(l10n.signIn),
-                    ),
-                  ],
+              return TandeEmptyState(
+                icon: Icons.person_outline,
+                title: l10n.notSignedIn,
+                body: l10n.notSignedInBody,
+                action: FilledButton(
+                  onPressed: () => context.go('/login?from=%2Fprofile'),
+                  child: Text(l10n.signIn),
                 ),
               );
             }
@@ -244,13 +247,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           color: theme.colorScheme.onErrorContainer,
                         ),
                       ),
-                      trailing: IconButton(
-                        icon: Icon(
-                          Icons.arrow_forward,
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
-                        onPressed: () => context.push('/complete-profile'),
+                      trailing: Icon(
+                        Icons.arrow_forward,
+                        color: theme.colorScheme.onErrorContainer,
                       ),
+                      onTap: () => context.push('/complete-profile'),
                     ),
                   ),
                 ],

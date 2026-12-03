@@ -1,5 +1,6 @@
 import 'package:tande/core/utils/nav_geometry.dart';
 import 'package:tande/core/widgets/search_capsule.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/features/explore/explore_providers.dart';
 import 'package:tande/features/explore/widgets/filter_sheet.dart';
 import 'package:tande/features/explore/widgets/tournament_list.dart';
@@ -96,18 +97,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
             child: results.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.exploreLoadError),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => ref.invalidate(exploreResultsProvider),
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                ),
+              error: (error, _) => TandeErrorState(
+                title: l10n.loadErrorTitle,
+                body: l10n.exploreLoadError,
+                retryLabel: l10n.retry,
+                onRetry: () => ref.invalidate(exploreResultsProvider),
               ),
               data: (page) {
                 final tournaments = page.items;
@@ -185,8 +179,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               right: 16,
               bottom: navBarClearanceOf(context) + 16,
               child: FilledButton.tonalIcon(
-                onPressed: () =>
-                    ref.read(explorePageProvider.notifier).state++,
+                onPressed: () => ref.read(explorePageProvider.notifier).state++,
                 icon: const Icon(Icons.expand_more),
                 label: Text(l10n.loadMore),
               ),

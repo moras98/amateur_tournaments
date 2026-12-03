@@ -28,6 +28,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _error;
   bool _loading = false;
 
+  /// Password visibility: typing a long password blind is the most common
+  /// sign-in mistake on a phone keyboard.
+  bool _obscurePassword = true;
+
   /// The social sign-in in flight, if any (disables both buttons).
   SocialProvider? _socialLoading;
 
@@ -187,11 +191,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _passwordController,
-                        obscureText: true,
+                        obscureText: _obscurePassword,
                         autofillHints: const [AutofillHints.password],
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
                           labelText: l10n.passwordLabel,
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword
+                                ? l10n.showPassword
+                                : l10n.hidePassword,
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                          ),
                         ),
                         validator: (value) => (value ?? '').length >= 6
                             ? null

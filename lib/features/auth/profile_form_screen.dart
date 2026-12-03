@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 
 /// Creates or edits the signed-in user's profile.
 ///
@@ -286,10 +287,17 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        title: Text(isEdit ? l10n.editProfile : l10n.completeProfileTitle),
+      ),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(l10n.loadError('$error'))),
+        error: (error, _) => TandeErrorState(
+          title: l10n.loadErrorTitle,
+          body: l10n.loadErrorBody,
+          retryLabel: l10n.retry,
+          onRetry: () => ref.invalidate(currentProfileProvider),
+        ),
         data: (profile) {
           _hydrate(profile, fallbackName);
 

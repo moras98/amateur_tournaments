@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/core/map/tile_source.dart';
 
 /// Fallback map center until the device location arrives (Montevideo).
@@ -157,8 +158,21 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(l10n.eventLoadError(error))),
+        appBar: AppBar(
+          title: Text(
+            _isEditing
+                ? l10n.editEvent
+                : _isDuplicate
+                ? l10n.duplicateEvent
+                : l10n.createEvent,
+          ),
+        ),
+        body: TandeErrorState(
+          title: l10n.loadErrorTitle,
+          body: l10n.loadErrorBody,
+          retryLabel: l10n.retry,
+          onRetry: () => ref.invalidate(tournamentProvider(sourceId)),
+        ),
       ),
       data: (tournament) {
         if (!_prefilled && tournament != null) {
@@ -186,7 +200,15 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        title: Text(
+          _isEditing
+              ? l10n.editEvent
+              : _isDuplicate
+              ? l10n.duplicateEvent
+              : l10n.createEvent,
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

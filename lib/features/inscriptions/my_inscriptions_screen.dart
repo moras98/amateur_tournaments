@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tande/core/widgets/tande_empty_state.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/core/widgets/fade_scroll_row.dart';
 
 enum _StatusFilter { all, pending, confirmed }
@@ -106,19 +107,11 @@ class _MyInscriptionsScreenState extends ConsumerState<MyInscriptionsScreen> {
                     child: results.when(
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (error, _) => Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(l10n.myLoadError(error)),
-                            const SizedBox(height: 12),
-                            TextButton(
-                              onPressed: () =>
-                                  ref.invalidate(myInscriptionsProvider),
-                              child: Text(l10n.retry),
-                            ),
-                          ],
-                        ),
+                      error: (error, _) => TandeErrorState(
+                        title: l10n.loadErrorTitle,
+                        body: l10n.loadErrorBody,
+                        retryLabel: l10n.retry,
+                        onRetry: () => ref.invalidate(myInscriptionsProvider),
                       ),
                       data: (entries) {
                         final visible = entries.where((entry) {

@@ -30,6 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 
 /// Extra actions in the event app bar (overflow menu).
 enum _EventMenuAction { report, block }
@@ -70,7 +71,6 @@ class _TournamentDetailScreenState
     await _register(
       tournament: tournament,
       organizer: organizer,
-      player: player,
       teamName: teamName,
       waitlist: waitlist,
     );
@@ -79,7 +79,6 @@ class _TournamentDetailScreenState
   Future<void> _register({
     required TournamentModel tournament,
     UserModel? organizer,
-    UserModel? player,
     required String teamName,
     bool waitlist = false,
   }) async {
@@ -135,7 +134,7 @@ class _TournamentDetailScreenState
       if (contactable) {
         opened = await openWhatsApp(
           phone: organizer.phone,
-          message: _registrationMessage(tournament, player),
+          message: _registrationMessage(tournament),
         );
       }
 
@@ -213,7 +212,7 @@ class _TournamentDetailScreenState
     required UserModel organizer,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final message = '¡Hola! Tengo una consulta sobre "${tournament.title}".';
+    final message = l10n.whatsappContactMessage(tournament.title);
 
     // A phone on its own keeps the old one-tap path: WhatsApp. The chooser
     // only appears when the organizer actually published another channel,
@@ -324,22 +323,13 @@ class _TournamentDetailScreenState
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final name = _organizerName(organizer, l10n);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.blockOrganizerTitle(name)),
-        content: Text(l10n.blockOrganizerBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.blockOrganizerConfirm),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.blockOrganizerTitle(name),
+      message: l10n.blockOrganizerBody,
+      confirmLabel: l10n.blockOrganizerConfirm,
+      destructive: true,
+      icon: Icons.block_outlined,
     );
     if (confirmed != true || !mounted) return;
     await ref
@@ -362,13 +352,12 @@ class _TournamentDetailScreenState
     return name.isEmpty ? l10n.organizerFallback : name;
   }
 
-  String _registrationMessage(TournamentModel tournament, UserModel? player) {
-    final name = player?.fullName.isNotEmpty == true
-        ? player!.fullName
-        : (player?.username ?? '');
-    return '¡Hola! Me acabo de inscribir en "${tournament.title}" el '
-        '${formatEventDate(tournament.startTime)}'
-        '${name.isEmpty ? '' : ' ($name)'}. ¿Cómo coordino el pago?';
+  String _registrationMessage(TournamentModel tournament) {
+    final l10n = AppLocalizations.of(context)!;
+    return l10n.whatsappRegistrationMessage(
+      tournament.title,
+      formatEventDate(tournament.startTime),
+    );
   }
 
   @override
@@ -431,11 +420,23 @@ class _TournamentDetailScreenState
       ),
       body: tournamentAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) =>
-            Center(child: Text(l10n.tournamentLoadError(error))),
+        error: (error, _) => TandeErrorState(
+          title: l10n.loadErrorTitle,
+          body: l10n.loadErrorBody,
+          retryLabel: l10n.retry,
+          onRetry: () =>
+              ref.invalidate(tournamentProvider(widget.tournamentId)),
+        ),
         data: (tournament) {
           if (tournament == null) {
-            return Center(child: Text(l10n.tournamentNotFound));
+            return TandeErrorState(
+              icon: Icons.search_off_rounded,
+              title: l10n.tournamentNotFound,
+              body: l10n.errorScreenBody,
+              retryLabel: l10n.errorScreenBack,
+              retryIcon: Icons.explore_outlined,
+              onRetry: () => context.go('/explore'),
+            );
           }
           return _buildDetail(tournament);
         },

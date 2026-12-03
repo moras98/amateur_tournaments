@@ -6,6 +6,7 @@ import 'package:tande/core/utils/format.dart';
 import 'package:tande/core/utils/nav_geometry.dart';
 import 'package:tande/core/widgets/search_capsule.dart';
 import 'package:tande/core/widgets/tande_empty_state.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
 import 'package:tande/core/widgets/tournament_banner.dart';
 import 'package:tande/data/repositories/providers.dart';
@@ -182,7 +183,12 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
             ),
             child: profileAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Text(l10n.loadError(error))),
+              error: (error, _) => TandeErrorState(
+                title: l10n.loadErrorTitle,
+                body: l10n.loadErrorBody,
+                retryLabel: l10n.retry,
+                onRetry: () => ref.invalidate(currentProfileProvider),
+              ),
               data: (profile) {
                 if (profile == null) return const SizedBox.shrink();
                 if (!profile.isOrganizer) return const _OrganizerGate();
@@ -254,18 +260,11 @@ class _MyEvents extends ConsumerWidget {
 
     return results.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.organizerLoadError(error)),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => ref.invalidate(myTournamentsProvider),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
+      error: (error, _) => TandeErrorState(
+        title: l10n.loadErrorTitle,
+        body: l10n.loadErrorBody,
+        retryLabel: l10n.retry,
+        onRetry: () => ref.invalidate(myTournamentsProvider),
       ),
       data: (events) {
         if (events.isEmpty) {

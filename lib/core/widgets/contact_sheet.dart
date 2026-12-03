@@ -49,17 +49,9 @@ class _ContactSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+            // The sheet's drag handle comes from `BottomSheetThemeData`
+            // (`showDragHandle: true`); drawing another one here stacked two
+            // pills on top of each other.
             Text(title, style: theme.textTheme.titleLarge),
             const SizedBox(height: 12),
             for (final channel in channels)

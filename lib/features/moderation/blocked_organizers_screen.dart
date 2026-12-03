@@ -1,4 +1,6 @@
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
+import 'package:tande/core/widgets/tande_empty_state.dart';
 import 'package:tande/data/moderation/blocked_organizers.dart';
 import 'package:tande/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -19,17 +21,18 @@ class BlockedOrganizersScreen extends ConsumerWidget {
           .watch(blockedOrganizersProvider)
           .when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(child: Text(l10n.loadError('$error'))),
+            error: (error, _) => TandeErrorState(
+              title: l10n.loadErrorTitle,
+              body: l10n.loadErrorBody,
+              retryLabel: l10n.retry,
+              onRetry: () => ref.invalidate(blockedOrganizersProvider),
+            ),
             data: (blocked) {
               if (blocked.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      l10n.blockedOrganizersEmpty,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                return TandeEmptyState(
+                  icon: Icons.block_outlined,
+                  title: l10n.blockedOrganizers,
+                  body: l10n.blockedOrganizersEmpty,
                 );
               }
               return ListView.separated(

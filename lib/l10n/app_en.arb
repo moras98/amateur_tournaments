@@ -459,5 +459,24 @@
   "notifRejected": "Your sign-up for {event} was declined",
   "notifWaitlisted": "You're on the waitlist for {event}",
   "notifFallbackEvent": "your tournament",
-  "notifView": "View"
+  "notifView": "View",
+
+  "loadErrorTitle": "We couldn't load this",
+  "loadErrorBody": "Check your connection and try again.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "completeProfileTitle": "Complete your profile",
+  "notSignedInBody": "Sign in to see your profile and sign-ups.",
+  "eventRequestsTitle": "Requests",
+  "whatsappRegistrationMessage": "Hi! I just signed up for \"{title}\" ({date}). How do I arrange payment?",
+  "@whatsappRegistrationMessage": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "whatsappContactMessage": "Hi! I have a question about \"{title}\".",
+  "@whatsappContactMessage": {
+    "placeholders": { "title": { "type": "String" } }
+  }
 }

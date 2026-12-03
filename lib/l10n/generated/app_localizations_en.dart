@@ -1350,4 +1350,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifView => 'View';
+
+  @override
+  String get loadErrorTitle => 'We couldn\'t load this';
+
+  @override
+  String get loadErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get completeProfileTitle => 'Complete your profile';
+
+  @override
+  String get notSignedInBody => 'Sign in to see your profile and sign-ups.';
+
+  @override
+  String get eventRequestsTitle => 'Requests';
+
+  @override
+  String whatsappRegistrationMessage(String title, String date) {
+    return 'Hi! I just signed up for \"$title\" ($date). How do I arrange payment?';
+  }
+
+  @override
+  String whatsappContactMessage(String title) {
+    return 'Hi! I have a question about \"$title\".';
+  }
 }

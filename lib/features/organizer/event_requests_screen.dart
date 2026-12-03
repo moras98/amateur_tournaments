@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tande/core/widgets/tande_toast.dart';
+import 'package:tande/core/widgets/tande_error_state.dart';
 import 'package:tande/core/widgets/fade_scroll_row.dart';
 import 'package:tande/core/widgets/contact_sheet.dart';
 import 'package:tande/models/contact_channel.dart';
@@ -67,14 +68,27 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(l10n.eventLoadError(error))),
+        appBar: AppBar(title: Text(l10n.eventRequestsTitle)),
+        body: TandeErrorState(
+          title: l10n.loadErrorTitle,
+          body: l10n.loadErrorBody,
+          retryLabel: l10n.retry,
+          onRetry: () =>
+              ref.invalidate(tournamentProvider(widget.tournamentId)),
+        ),
       ),
       data: (tournament) {
         if (tournament == null) {
           return Scaffold(
-            appBar: AppBar(),
-            body: Center(child: Text(l10n.eventNotFound)),
+            appBar: AppBar(title: Text(l10n.eventRequestsTitle)),
+            body: TandeErrorState(
+              icon: Icons.search_off_rounded,
+              title: l10n.eventNotFound,
+              body: l10n.errorScreenBody,
+              retryLabel: l10n.errorScreenBack,
+              retryIcon: Icons.explore_outlined,
+              onRetry: () => context.go('/explore'),
+            ),
           );
         }
         return _buildBody(tournament);
@@ -112,6 +126,7 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        title: Text(l10n.eventRequestsTitle),
         actions: [
           IconButton(
             tooltip: l10n.exportCsv,
@@ -268,8 +283,14 @@ class _EventRequestsScreenState extends ConsumerState<EventRequestsScreen> {
               // the list on screen; only the first load spins.
               skipLoadingOnReload: true,
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) =>
-                  Center(child: Text(l10n.requestsLoadError(error))),
+              error: (error, _) => TandeErrorState(
+                title: l10n.loadErrorTitle,
+                body: l10n.loadErrorBody,
+                retryLabel: l10n.retry,
+                onRetry: () => ref.invalidate(
+                  tournamentInscriptionsProvider(widget.tournamentId),
+                ),
+              ),
               data: (inscriptions) {
                 final visible = inscriptions
                     .where((i) => i.status.name == _view.name)

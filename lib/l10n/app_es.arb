@@ -471,5 +471,24 @@
     "placeholders": { "event": { "type": "String" } }
   },
   "notifFallbackEvent": "tu torneo",
-  "notifView": "Ver"
+  "notifView": "Ver",
+
+  "loadErrorTitle": "No pudimos cargar esto",
+  "loadErrorBody": "Revisá tu conexión e intentá de nuevo.",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "completeProfileTitle": "Completá tu perfil",
+  "notSignedInBody": "Iniciá sesión para ver tu perfil y tus inscripciones.",
+  "eventRequestsTitle": "Solicitudes",
+  "whatsappRegistrationMessage": "¡Hola! Me acabo de inscribir en \"{title}\" ({date}). ¿Cómo coordino el pago?",
+  "@whatsappRegistrationMessage": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "whatsappContactMessage": "¡Hola! Tengo una consulta sobre \"{title}\".",
+  "@whatsappContactMessage": {
+    "placeholders": { "title": { "type": "String" } }
+  }
 }

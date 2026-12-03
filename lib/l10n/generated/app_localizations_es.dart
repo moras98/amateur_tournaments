@@ -1360,4 +1360,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notifView => 'Ver';
+
+  @override
+  String get loadErrorTitle => 'No pudimos cargar esto';
+
+  @override
+  String get loadErrorBody => 'Revisá tu conexión e intentá de nuevo.';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get completeProfileTitle => 'Completá tu perfil';
+
+  @override
+  String get notSignedInBody =>
+      'Iniciá sesión para ver tu perfil y tus inscripciones.';
+
+  @override
+  String get eventRequestsTitle => 'Solicitudes';
+
+  @override
+  String whatsappRegistrationMessage(String title, String date) {
+    return '¡Hola! Me acabo de inscribir en \"$title\" ($date). ¿Cómo coordino el pago?';
+  }
+
+  @override
+  String whatsappContactMessage(String title) {
+    return '¡Hola! Tengo una consulta sobre \"$title\".';
+  }
 }
