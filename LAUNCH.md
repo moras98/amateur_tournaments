@@ -112,9 +112,14 @@ Working checklist. Update the boxes as you go. Base market: **Uruguay**.
       actually work in Supabase, set `ENABLE_OAUTH=true` in `.release.env`
       and rebuild.
 - [ ] **Real-backend smoke test on your phone**: install a release build with
-      the Supabase defines, then sign up → create tournament → request
-      inscription → share to WhatsApp → see it appear. Mock tests prove
-      nothing about the Supabase repositories.
+      the Supabase defines, then follow `docs/RELEASE-SMOKE-TEST.md` (auth,
+      crear torneo, inscribirse, solicitudes, reportes, bloqueo, borrar).
+      Mock tests prove nothing about the Supabase repositories.
+- [ ] **Seed content for testers**: create the organizer + player accounts from
+      the app, then run `supabase/seed/production_seed.example.sql` with their
+      emails (edit the variables first). It inserts 3 upcoming events and an
+      optional pending request, and skips itself if the organizer already has
+      tournaments.
 - [x] **Mapa vectorial** (ver §Mapas): OpenFreeMap, sin clave ni costo, con
       estilos propios claro/oscuro y sin íconos de POI. El raster quedó como
       fallback (`--dart-define=BASEMAP=raster`).
